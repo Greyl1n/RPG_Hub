@@ -1,0 +1,820 @@
+/* =========================================================
+   RMU PREMIUM BASE SYSTEM
+   Designed with vibrant dark/light fantasy aesthetics
+========================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------
+   HEADER STYLES
+--------------------------------------------------------- */
+header {
+    background: var(--header-bg);
+    border-bottom: 3px solid var(--gold);
+    padding: 1.25rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    z-index: 10;
+    position: relative;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.gold-shield {
+    font-size: 1.75rem;
+    filter: drop-shadow(0 0 8px var(--gold));
+}
+
+h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    color: var(--text-strong);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sub-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    font-weight: 500;
+    margin-top: 0.4rem;
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+/* ---------------------------------------------------------
+   NAVIGATION & TABS
+--------------------------------------------------------- */
+nav.tabs-nav {
+    display: flex;
+    background: var(--tab-bg);
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    box-shadow: inset 0 -2px 10px rgba(0,0,0,0.1);
+}
+
+.tab-btn {
+    padding: 1rem 1.5rem;
+    background: none;
+    border: none;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    position: relative;
+}
+
+.tab-btn:hover {
+    background: var(--tab-hover);
+    color: var(--gold);
+}
+
+.tab-btn.active {
+    background: var(--tab-active);
+    color: var(--gold-active);
+    font-weight: 700;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gold);
+    box-shadow: 0 -2px 8px var(--gold);
+}
+
+/* ---------------------------------------------------------
+   LAYOUTS
+--------------------------------------------------------- */
+main.main-content {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+}
+
+.tab-panel {
+    display: none;
+    animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+}
+
+.grid-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+    .grid-split, .grid-4, .grid-5 {
+        grid-template-columns: 1fr;
+    }
+    .grid-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.flex-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.mt-1 { margin-top: 1rem; }
+.mt-2 { margin-top: 1.5rem; }
+.text-center { text-align: center; }
+.italic { font-style: italic; }
+
+/* ---------------------------------------------------------
+   CARDS & CONTAINERS
+--------------------------------------------------------- */
+.section-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Parchment fantasy feel with clean glass overlays */
+.parchment {
+    background: var(--panel-bg);
+    border-top: 4px solid var(--gold);
+}
+
+.section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold-active);
+    margin-bottom: 1.25rem;
+    border-bottom: 2px dashed var(--border);
+    padding-bottom: 0.5rem;
+    letter-spacing: 0.5px;
+}
+
+.card-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ---------------------------------------------------------
+   INPUTS & SELECTS
+--------------------------------------------------------- */
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input, select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+select option {
+    color: #000;
+    background: #fff;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-glow);
+}
+
+.readonly-input {
+    background: var(--readonly-bg) !important;
+    border-color: var(--border) !important;
+    font-weight: 600;
+    color: var(--text-strong);
+    cursor: not-allowed;
+}
+
+.final-large-num {
+    font-size: 1.3rem !important;
+    font-weight: 800 !important;
+    color: var(--gold) !important;
+    text-align: center;
+}
+
+.stat-lbl {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.35rem;
+    text-align: center;
+}
+
+/* ---------------------------------------------------------
+   TABLES
+--------------------------------------------------------- */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(0,0,0,0.05);
+}
+
+.premium-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.premium-table th {
+    background: var(--table-header);
+    color: var(--text-strong);
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.premium-table td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.premium-table tr:last-child td {
+    border-bottom: none;
+}
+
+.premium-table tr:hover td {
+    background: var(--table-hover);
+}
+
+.stat-input {
+    max-width: 80px;
+    text-align: center;
+    padding: 0.4rem;
+}
+
+.highlight-total {
+    background: var(--highlight-bg) !important;
+    border-color: var(--gold) !important;
+    color: var(--gold-active) !important;
+    font-weight: 700;
+}
+
+.condensed th, .condensed td {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.scrollable-table {
+    max-height: 480px;
+    display: block;
+    overflow-y: auto;
+}
+
+.scrollable-table thead, .scrollable-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.scrollable-table thead {
+    width: calc(100% - 1em); /* matches scrollbar width */
+}
+
+/* ---------------------------------------------------------
+   SKILLS LEVEL UP VIEW
+--------------------------------------------------------- */
+.skills-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.skills-filter-row {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.skill-search {
+    min-width: 250px;
+}
+
+.skill-cat-header td {
+    background: var(--category-bg) !important;
+    color: var(--gold) !important;
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1.5px solid var(--gold);
+}
+
+.skill-input {
+    padding: 0.4rem;
+}
+
+.skill-name-col {
+    font-weight: 600;
+}
+
+.skill-name-input {
+    font-weight: 600;
+    padding: 0.4rem;
+    width: 90%;
+    border: 1px solid #888;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.skill-stats-select {
+    font-weight: 600;
+    padding: 0.4rem;
+    width: 100%;
+    border: 1px solid #888;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* House Rules toggle */
+.house-rules-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    padding: 0.3rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.house-rules-toggle:hover {
+    color: var(--text-strong);
+    border-color: var(--border);
+    background: rgba(255,255,255,0.05);
+}
+
+.house-rules-toggle input[type="checkbox"] {
+    accent-color: var(--gold);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.house-rules-toggle.active {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(218,165,32,0.08);
+}
+
+/* Editable cost field when House Rules is on */
+.skill-cost-editable {
+    background: var(--card-bg) !important;
+    border-color: var(--gold) !important;
+    cursor: text !important;
+    color: var(--gold-active) !important;
+    box-shadow: inset 0 0 4px rgba(218,165,32,0.15);
+}
+
+/* ---------------------------------------------------------
+   COMBAT ACTIONS REFERENCE PANEL
+--------------------------------------------------------- */
+.combat-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.combat-ref-card {
+    background: rgba(0,0,0,0.15);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+}
+
+.combat-ref-card h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.25rem;
+}
+
+.combat-ref-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.combat-ref-card li {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+/* ---------------------------------------------------------
+   BUTTONS
+--------------------------------------------------------- */
+button {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-theme {
+    background: none;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-theme:hover {
+    background: var(--gold-glow);
+    box-shadow: 0 0 10px var(--gold-glow);
+}
+
+.btn-action {
+    background: var(--button-bg);
+    border: 1px solid var(--border);
+    color: var(--text-strong);
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.btn-action:hover {
+    background: var(--button-hover);
+    border-color: var(--gold);
+    color: var(--gold-active);
+}
+
+.btn-delete {
+    background: rgba(220, 53, 69, 0.15);
+    border: 1px solid rgba(220, 53, 69, 0.4);
+    color: #ff6b6b;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-delete:hover {
+    background: rgba(220, 53, 69, 0.3);
+    color: #ff8787;
+}
+
+/* ---------------------------------------------------------
+   PANELS & BLOCKS
+--------------------------------------------------------- */
+.panel-gold {
+    background: var(--gold-glow-strong);
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    color: var(--gold-active);
+}
+
+.flex-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ---------------------------------------------------------
+   WELCOME OVERLAY
+--------------------------------------------------------- */
+.welcome-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+}
+.welcome-overlay.hidden {
+    display: none;
+}
+.welcome-card {
+    background: var(--panel-bg);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 2.5rem;
+    max-width: 620px;
+    width: 90%;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    text-align: center;
+}
+.welcome-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    color: var(--gold-active);
+    margin-bottom: 0.3rem;
+}
+.welcome-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+.welcome-tabs {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+.welcome-tab {
+    font-size: 0.9rem;
+    color: var(--text);
+    padding: 0.4rem 0.6rem;
+    border-left: 3px solid var(--gold);
+    background: rgba(0,0,0,0.08);
+    border-radius: 0 6px 6px 0;
+}
+.btn-welcome {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.8rem 2.5rem;
+    background: var(--gold);
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+}
+.btn-welcome:hover {
+    background: var(--gold-active);
+    box-shadow: 0 0 20px var(--gold-glow);
+    transform: scale(1.02);
+}
+
+/* =========================================================
+   MODAL / OVERLAY
+========================================================= */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+.modal-overlay.active {
+    display: flex;
+}
+.modal-box {
+    background: var(--bg);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 1.5rem;
+    min-width: 420px;
+    max-width: 520px;
+    max-height: 80vh;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+}
+.modal-box h2 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.2rem;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 0.5rem;
+}
+.char-list {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 120px;
+}
+.char-list-item {
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.char-list-item:hover {
+    background: var(--gold-glow);
+}
+.char-list-item.selected {
+    background: var(--gold-glow-strong);
+    border-left: 3px solid var(--gold);
+}
+.char-list-empty {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+}
+.modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+}
+.modal-actions .btn-action {
+    flex: 1;
+    min-width: 80px;
+}
+.btn-save { background: var(--accent-green, #2d7d46); color: #fff; }
+.btn-delete { background: var(--accent-red, #a33); color: #fff; }
+.char-name-input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ---------------------------------------------------------
+   NEWLY ADDED MISSING CLASSES
+--------------------------------------------------------- */
+.section-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35rem;
+}
+
+.char-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.char-list-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.char-action-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.char-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.weight-label {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------
+   ABOUT MODAL
+--------------------------------------------------------- */
+.about-modal-box {
+    max-width: 580px;
+    min-width: 360px;
+}
+.about-content {
+    overflow-y: auto;
+    max-height: 55vh;
+    padding-right: 4px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+.about-content p {
+    margin-bottom: 0.75rem;
+}
+.about-content h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    margin: 1rem 0 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.25rem;
+}
+.about-content ul {
+    padding-left: 1.2rem;
+    margin-bottom: 0.75rem;
+}
+.about-content li {
+    margin-bottom: 0.3rem;
+}
+.about-content code {
+    background: var(--input-bg, #222);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.85em;
+}

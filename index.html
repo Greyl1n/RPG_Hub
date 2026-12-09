@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG Hub — Tabletop Companion Suite</title>
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <!-- ===================== HUB LAUNCHER VIEW ===================== -->
+  <div id="hubView" class="hub-view">
+    <header class="hub-header">
+      <div class="hub-header-inner">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5"></polygon>
+              <polygon points="16,6 25,21 7,21"></polygon>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="29" y1="9.5" x2="25" y2="21"></line>
+              <line x1="3" y1="9.5" x2="7" y2="21"></line>
+              <line x1="16" y1="30" x2="25" y2="21"></line>
+              <line x1="16" y1="30" x2="7" y2="21"></line>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">RPG Hub</h1>
+            <p class="brand-subtitle">Independent Tabletop Character &amp; GM Apps</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="9" cy="9" r="6"></circle>
+              <line x1="13.5" y1="13.5" x2="18" y2="18"></line>
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              class="search-input"
+              placeholder="Search systems or features..."
+              aria-label="Search RPG apps"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+          <button id="themeToggleBtn" type="button" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+            <span id="themeIcon" aria-hidden="true">☀</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <!-- Recently Used Strip (hidden when empty) -->
+      <section id="recentSection" class="recent-section hidden" aria-label="Recently opened apps">
+        <div class="section-row">
+          <span class="section-label">Recently Opened</span>
+          <button id="clearRecentBtn" type="button" class="text-btn">Clear</button>
+        </div>
+        <div id="recentList" class="recent-list"></div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="filter-bar" aria-label="Filter apps">
+        <div id="filterPills" class="filter-pills" role="tablist">
+          <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All Apps</button>
+          <button type="button" class="filter-pill" data-filter="Fantasy" role="tab" aria-selected="false">Fantasy</button>
+          <button type="button" class="filter-pill" data-filter="Sci-Fi" role="tab" aria-selected="false">Sci-Fi</button>
+          <button type="button" class="filter-pill" data-filter="GM" role="tab" aria-selected="false">GM Tools</button>
+          <button type="button" class="filter-pill" data-filter="favorites" role="tab" aria-selected="false">★ Favorites</button>
+        </div>
+        <span id="appCount" class="app-count"></span>
+      </section>
+
+      <!-- App Cards Grid -->
+      <section id="appGrid" class="app-grid" aria-label="Available RPG applications"></section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <p class="empty-title">No matching apps found</p>
+        <p class="empty-sub">Try clearing your search or switching the category filter.</p>
+        <button id="resetFiltersBtn" type="button" class="btn btn-secondary">Reset Filters</button>
+      </div>
+    </main>
+
+    <footer class="hub-footer">
+      <span>100% Local-First &amp; Offline-Capable</span>
+      <span class="dot" aria-hidden="true">•</span>
+      <span>Zero Tracking</span>
+      <span class="dot" aria-hidden="true">•</span>
+      <span>Each app runs independently from its own folder</span>
+    </footer>
+  </div>
+
+  <!-- ===================== INTEGRATED APP WORKSPACE ===================== -->
+  <div id="workspaceView" class="workspace-view hidden" aria-hidden="true">
+    <nav id="workspaceBar" class="workspace-bar" aria-label="App navigation">
+      <div class="ws-left">
+        <button id="backToHubBtn" type="button" class="ws-btn ws-btn-primary" title="Return to RPG Hub">
+          <span aria-hidden="true">←</span> Hub
+        </button>
+        <div class="ws-divider" aria-hidden="true"></div>
+        <span id="wsAccentDot" class="ws-accent-dot" aria-hidden="true"></span>
+        <label class="sr-only" for="appSwitcher">Switch RPG app</label>
+        <select id="appSwitcher" class="ws-select" title="Switch to another app"></select>
+      </div>
+
+      <div class="ws-right">
+        <button id="reloadAppBtn" type="button" class="ws-btn" title="Reload current app">
+          ↻ <span class="ws-btn-label">Reload</span>
+        </button>
+        <a id="openStandaloneLink" href="#" target="_blank" rel="noopener noreferrer" class="ws-btn" title="Open app directly in a new tab">
+          ↗ <span class="ws-btn-label">New Tab</span>
+        </a>
+        <button id="collapseBarBtn" type="button" class="ws-btn" title="Hide top bar for fullscreen">
+          ▲ <span class="ws-btn-label">Hide</span>
+        </button>
+      </div>
+    </nav>
+
+    <button id="expandBarBtn" type="button" class="floating-restore-btn hidden" title="Show RPG Hub navigation bar">
+      ▼ Hub
+    </button>
+
+    <div class="frame-container">
+      <div id="frameLoader" class="frame-loader hidden" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <span id="frameLoaderText">Loading app...</span>
+      </div>
+      <iframe
+        id="appFrame"
+        class="app-frame"
+        title="Active RPG Application"
+        src="about:blank"
+      ></iframe>
+    </div>
+  </div>
+
+  <script src="apps.js"></script>
+  <script src="hub.js"></script>
+</body>
+</html>

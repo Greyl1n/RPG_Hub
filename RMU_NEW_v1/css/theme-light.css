@@ -1,0 +1,30 @@
+:root {
+    --bg: #f5efe2;
+    --header-bg: #e5dac2;
+    
+    --panel-bg: #fcf8f0;
+    --tab-bg: #ece0ca;
+    --tab-hover: #e3d5be;
+    --tab-active: #faf3e5;
+    
+    --table-header: #e9ddc5;
+    --table-hover: #f3e9d3;
+    --category-bg: #ece2ce;
+
+    --border: #bca88a;
+    --gold: #b38600;
+    --gold-active: #806000;
+    --gold-glow: rgba(179, 134, 0, 0.15);
+    --gold-glow-strong: rgba(179, 134, 0, 0.08);
+
+    --text: #3d2f1f;
+    --text-strong: #241a10;
+    --text-muted: #6b5c49;
+
+    --input-bg: #ffffff;
+    --readonly-bg: #f2ebd9;
+    --highlight-bg: #fbf5e6;
+    
+    --button-bg: #ece0ca;
+    --button-hover: #dfd0b7;
+}

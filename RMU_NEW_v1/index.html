@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RMU Character Manager</title>
+<link id="theme" href="css/theme-light.css" rel="stylesheet">
+<link href="css/base.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+<div class="header-logo"><span class="gold-shield">&#9876;</span><div><h1>RMU Character Manager <span style="font-size: 0.5em; font-weight: normal; opacity: 0.7;">v1.5</span></h1><span class="sub-brand">Rolemaster Unified</span></div></div>
+<div class="header-actions">
+<button id="charactersBtn" class="btn-action">&#128194; Characters</button>
+<button id="importBtn" class="btn-action">&#128229; Import</button>
+<input id="importFile" type="file" accept=".json" style="display:none">
+<button id="exportBtn" class="btn-action">&#128228; Export</button>
+<button id="printBtn" class="btn-action">&#128424; Print</button>
+<button id="newCharBtn" class="btn-action">&#10024; New</button>
+<button id="aboutBtn" class="btn-action">&#9432; About</button>
+<button id="themeToggle" class="btn-theme">&#127763; Theme</button>
+</div>
+</header>
+<nav id="tabs" class="tabs-nav">
+<button class="tab-btn" data-tab="tab-character">&#128196; Character</button>
+<button class="tab-btn" data-tab="tab-stats">&#128202; Stats</button>
+<button class="tab-btn" data-tab="tab-skills">&#127919; Skills</button>
+<button class="tab-btn" data-tab="tab-combat">&#9876; Combat</button>
+<button class="tab-btn" data-tab="tab-spells">&#128302; Spells</button>
+<button class="tab-btn" data-tab="tab-gear">&#127890; Gear</button>
+<button class="tab-btn" data-tab="tab-magic">&#10024; Magic</button>
+<button class="tab-btn" data-tab="tab-rituals">&#128367; Rituals</button>
+</nav>
+<div id="welcomeOverlay" class="welcome-overlay">
+<div class="welcome-card">
+<h1 class="welcome-title">&#9876; RMU Character Manager <span style="font-size: 0.5em; font-weight: normal; opacity: 0.7;">v1.5</span></h1>
+<p class="welcome-subtitle">Rolemaster Unified — Interactive Character Sheet</p>
+<div class="welcome-tabs">
+<div class="welcome-tab"><strong>&#128196; Character</strong> — Race, profession, culture, level, stats, talents &amp; flaws</div>
+<div class="welcome-tab"><strong>&#128202; Stats</strong> — Primary stat temps/pots, resistance rolls, armor pieces, body development</div>
+<div class="welcome-tab"><strong>&#127919; Skills</strong> — All 33 skill categories with rank tracking, stat bonuses, and auto-calculated totals</div>
+<div class="welcome-tab"><strong>&#9876; Combat</strong> — Weapons, mounts, initiative, movement, attack/defense calculator</div>
+<div class="welcome-tab"><strong>&#128302; Spells</strong> — Learn spell lists, browse all 171 lists with full spell data, spellcasting roll (Table 4-2)</div>
+<div class="welcome-tab"><strong>&#127890; Gear</strong> — Equipment tracking, weight, encumbrance, component pouch</div>
+<div class="welcome-tab"><strong>&#10024; Magic</strong> — Spellcasting modifiers per Table 4-2 (hands, voice, subtlety, armor penalty, prep cap +20, overcasting auto-calc)</div>
+<div class="welcome-tab"><strong>&#128367; Rituals</strong> — Ritual calculator aligned with Table 5-1a (PP sources, blood sacrifice, relative level, auspices, and more)</div>
+</div>
+<button id="welcomeStartBtn" class="btn-welcome">&#9654; Get Started</button>
+</div>
+</div>
+<main class="main-content">
+
+<section id="tab-character" class="tab-panel">
+<div class="section-card parchment">
+<h2 class="section-title">Character Identity</h2>
+<div class="grid-3">
+<label>Character Name <input id="char_name" type="text"></label>
+<label>Player Name <input id="player_name" type="text"></label>
+<label>Level <input id="char_level" type="number" value="1" min="1"></label>
+<label>Race <select id="race_select"></select></label>
+<label>Profession <select id="profession_select"></select></label>
+<label>Culture <select id="culture_select"></select></label>
+<label>Realm <select id="realm_select"><option>Channeling</option><option>Essence</option><option>Mentalism</option><option>Arcane</option><option>Channeling/Essence</option><option>Channeling/Mentalism</option><option>Essence/Mentalism</option></select></label>
+<label>Gender <input id="gender" type="text"></label>
+<label>Age <input id="age" type="number" value="25"></label>
+<label>Height (ft) <input id="height_ft" type="number" value="5"></label>
+<label>Height (in) <input id="height_in" type="number" value="10"></label>
+<label>Weight (lbs) <input id="weight_lbs" type="number" value="175"></label>
+</div>
+<div class="grid-4 mt-1">
+<label>Size Category <input id="size_cat" type="text" readonly class="readonly-input"></label>
+<label>Vision <input id="vision" type="text" readonly class="readonly-input"></label>
+<label>BMR <input id="char_bmr" type="text" readonly class="readonly-input"></label>
+<label>Healing Mult <input id="healing_mult" type="text" readonly class="readonly-input"></label>
+<label>Fate Points <input id="fate_points" type="number" value="2"></label>
+<label>Racial DPs <input id="racial_dps" type="number" readonly class="readonly-input"></label>
+<label>Backstory Link <input id="backstory_link" type="text"></label>
+</div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Racial Talents &amp; Flaws</h2>
+<div id="race_talent_desc" style="margin-bottom:6px;font-size:0.9em;color:#555;white-space:pre-line"></div>
+<div style="display:flex;gap:8px;align-items:end;margin-bottom:6px;flex-wrap:wrap">
+<label>Category <select id="talent_cat_filter"><option value="">All Categories</option></select></label>
+<label>Talent <select id="talent_select" style="min-width:220px"><option value="">-- Select Talent --</option></select></label>
+<button id="add_talent_btn" class="btn" style="margin-bottom:2px">Add Talent</button>
+</div>
+<div class="table-responsive">
+<table class="premium-table"><thead><tr><th>Talent/Flaw</th><th>Cost</th><th>Tiers</th><th>Total DP</th><th></th></tr></thead>
+<tbody id="talents_body"></tbody>
+<tfoot><tr><td colspan="3" style="text-align:right;font-weight:bold">Total DP Spent</td><td id="talent_dp_total">0</td><td></td></tr></tfoot>
+</table>
+</div>
+</div>
+</section>
+
+<section id="tab-stats" class="tab-panel">
+<div class="grid-split">
+<div class="section-card parchment">
+<h2 class="section-title">Primary Stats</h2>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Stat</th><th>Temp</th><th>Pot</th><th>Bonus</th><th>Racial</th><th>Special</th><th>Total</th></tr></thead><tbody id="stats_table_body"></tbody></table></div>
+</div>
+<div class="section-card parchment">
+<h2 class="section-title">Resistance Rolls</h2>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Realm</th><th>Racial</th><th>Stat</th><th>Own Realm</th><th>Level</th><th>Special</th><th>Total</th></tr></thead><tbody id="rr_table_body"></tbody></table></div>
+</div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Armor Pieces</h2>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Location</th><th>Type</th><th>Enc</th><th>Man</th><th>Ran</th><th>Per</th></tr></thead><tbody id="armor_pieces_body"></tbody></table></div>
+<div class="armor-totals" style="margin-top:4px; font-weight:bold">Totals — Enc: <span id="tot_armor_enc">0</span> | Man: <span id="tot_armor_man">0</span> | Ran: <span id="tot_armor_ran">0</span> | Per: <span id="tot_armor_per">0</span></div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Pace / Movement</h2>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Pace</th><th>Rounds</th><th>Phase</th><th>Penalty</th><th>Limit</th><th>Duration</th></tr></thead><tbody id="pace_table_body"></tbody></table></div>
+</div>
+</section>
+
+<section id="tab-skills" class="tab-panel">
+<div class="section-card parchment">
+<div class="skills-header"><h2 class="section-title">Skills &amp; Development</h2><div class="skills-filter-row"><input id="skillSearch" class="skill-search" type="text" placeholder="Search skills..."><label class="house-rules-toggle" title="Enable House Rules to manually edit skill costs"><input type="checkbox" id="houseRulesToggle"> House Rules</label><button id="toggleRanksView" class="btn-action">Level Up Mode</button></div></div>
+<div class="table-responsive scrollable-table"><table class="premium-table condensed"><thead><tr><th>Skill</th><th>Cost</th><th>Prof</th><th>Stats</th><th>Stat Bonus</th><th>Ranks</th><th>Prof Bonus</th><th>Item</th><th>Special</th><th>Total</th></tr></thead><tbody id="skills_list_body"></tbody></table></div>
+</div>
+</section>
+
+<section id="tab-combat" class="tab-panel">
+<div class="grid-split">
+<div class="section-card parchment">
+<h2 class="section-title">Weapon &amp; Attack</h2>
+<div class="grid-2">
+<label>Weapon <select id="weapon_select"></select></label>
+<label>Category <input id="weapon_category" type="text" readonly class="readonly-input"></label>
+<label>Length <input id="weap_length" type="number" readonly class="readonly-input"></label>
+<label>Strength <input id="weap_strength" type="number" readonly class="readonly-input"></label>
+<label>Weight <input id="weap_weight" type="number" readonly class="readonly-input"></label>
+<label>Fumble <input id="weap_fumble" type="number" readonly class="readonly-input"></label>
+<label>Skill Ranks <input id="weap_skill_ranks" type="number"></label>
+<label>Special Bonus <input id="weap_special" type="number"></label>
+<label>AP Spent <select id="weap_ap_spent"><option value="2">2</option><option value="3">3</option><option value="4" selected>4+</option></select></label>
+<label>Parry <input id="weap_parry" type="number"></label>
+<label>Situational <input id="weap_situational" type="number"></label>
+<label>Facing <input id="atk_facing" type="number"></label>
+<label>Target Condition <input id="target_condition" type="number"></label>
+<label>Slaying Bonus <input id="slaying_bonus" type="number"></label>
+<label>Injury Penalty <input id="atk_injury_penalty" type="number" readonly class="readonly-input"></label>
+</div>
+<div class="panel-gold mt-1"><span>Final OB: <input id="final_ob" type="number" readonly class="readonly-input final-large-num" style="width:80px"></span><span>Roll: <input id="attack_roll_input" type="number" value="50" style="width:70px"></span><span>Total: <input id="total_attack_roll" type="number" readonly class="readonly-input final-large-num" style="width:80px"></span></div>
+</div>
+<div class="section-card parchment">
+<h2 class="section-title">Defense</h2>
+<div class="grid-2">
+<label>Shield <select id="shield_select"><option value="">None</option><option value="Target">Target</option><option value="Normal">Normal</option><option value="Full">Full</option><option value="Wall">Wall</option></select></label>
+<label>Shield Special <input id="shield_special" type="number"></label>
+<label>Total Shield DB <input id="total_shield_db" type="number" readonly class="readonly-input"></label>
+<label>Cover <select id="cover_select"><option value="">None</option><option value="Light">Light</option><option value="Medium">Medium</option><option value="Heavy">Heavy</option><option value="Full">Full</option></select></label>
+<label>Defensive Special <input id="defensive_special" type="number"></label>
+<label>Armor Skill Bonus <input id="armor_skill_bonus" type="number"></label>
+<label>Armor DB Penalty <input id="armor_db_penalty" type="number" readonly class="readonly-input"></label>
+<label>Base DB <input id="base_db" type="number" readonly class="readonly-input"></label>
+</div>
+<div class="panel-gold mt-1"><span>Final DB: <input id="final_db" type="number" readonly class="readonly-input final-large-num" style="width:80px"></span></div>
+</div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Mount</h2>
+<div class="grid-4">
+<label>Mount <select id="mount_select"></select></label>
+<label>Weight <input id="mount_weight" type="number" readonly class="readonly-input"></label>
+<label>BMR <input id="mount_bmr" type="number" readonly class="readonly-input"></label>
+<label>AT <input id="mount_at" type="number" readonly class="readonly-input"></label>
+<label>Hits <input id="mount_hits" type="number" readonly class="readonly-input"></label>
+<label>Endurance <input id="mount_endurance" type="number" readonly class="readonly-input"></label>
+<label>OB/DB/Size <input id="mount_ob_db_size" type="text" readonly class="readonly-input"></label>
+<label>Pace <select id="mount_pace"><option value="Walk">Walk</option><option value="Jog">Jog</option><option value="Run">Run</option><option value="Sprint">Sprint</option></select></label>
+<label>Pace Penalty <input id="mount_pace_penalty" type="number" readonly class="readonly-input"></label>
+</div>
+</div>
+<div class="section-card parchment mt-1">
+<div class="flex-header"><h2 class="section-title">Injuries</h2><button id="add_injury" class="btn-action">+ Add Injury</button></div>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Description</th><th>Penalty</th><th>Bleed</th><th>Severity</th><th></th></tr></thead><tbody id="injury_body"></tbody></table></div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Combat Action Reference</h2>
+<div id="combat_ref_panel" class="combat-ref-grid"></div>
+</div>
+</section>
+
+<section id="tab-spells" class="tab-panel">
+<div class="section-card parchment">
+<div class="flex-header"><h2 class="section-title">Learned Spell Lists</h2><button id="addSpellListBtn" class="btn-action">+ Add List</button></div>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Spell List</th><th>Ranks</th><th>Type</th><th>Bonus</th><th></th></tr></thead><tbody id="learned_lists_body"></tbody></table></div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Spell List Viewer</h2>
+<label>Select List <select id="active_spell_list_select"></select></label>
+<div class="table-responsive mt-1"><table class="premium-table condensed"><thead><tr><th>Lvl</th><th>Name</th><th>AoE</th><th>Duration</th><th>Range</th><th>Type</th><th>Notes</th></tr></thead><tbody id="list_spells_body"></tbody></table></div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Power Points</h2>
+<div class="grid-3">
+<label>PP Multiplier <select id="pp_mult_select"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option></select></label>
+<label>PP Adder <input id="pp_adder" type="number"></label>
+<label>Realm Bonus <input id="pp_realm_bonus" type="number" readonly class="readonly-input"></label>
+<label>Max PP <input id="max_pp" type="number" readonly class="readonly-input"></label>
+<label>Current PP <input id="current_pp" type="number"></label>
+<label>Recovery Rest (hrs) <input id="pp_recovery_rest" type="number" value="8"></label>
+<label>Recovery Rate <input id="pp_recovery_rate" type="number" readonly class="readonly-input"></label>
+</div>
+</div>
+</section>
+
+<section id="tab-gear" class="tab-panel">
+<div class="section-card parchment">
+<div class="flex-header"><h2 class="section-title">Equipment &amp; Gear</h2><button id="add_gear_item" class="btn-action">+ Add Item</button></div>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Item</th><th>Weight</th><th>Location</th><th></th></tr></thead><tbody id="equipment_table_body"></tbody></table></div>
+</div>
+<div class="section-card parchment mt-1">
+<div class="flex-header"><h2 class="section-title">Spell Components</h2><button id="add_component" class="btn-action">+ Add Component</button></div>
+<div class="table-responsive"><table class="premium-table condensed"><thead><tr><th>Description</th><th>Initial Val</th><th>Remaining Val</th><th>Init Wt</th><th>Rem Wt</th></tr></thead><tbody id="components_body"></tbody></table></div>
+<div class="grid-2 mt-1"><label>Total Value <input id="total_comp_val" type="number" readonly class="readonly-input"></label><label>Total Weight <input id="total_comp_wt" type="number" readonly class="readonly-input"></label></div>
+</div>
+<div class="section-card parchment mt-1">
+<h2 class="section-title">Wealth &amp; Encumbrance</h2>
+<div class="grid-3">
+<label>Copper <input id="money_cp" type="number"></label>
+<label>Bronze <input id="money_bp" type="number"></label>
+<label>Silver <input id="money_sp" type="number"></label>
+<label>Gold <input id="money_gp" type="number"></label>
+<label>Gems/Jewelry <input id="money_gems" type="number"></label>
+<label>Total (SP) <span id="total_money_sp"></span></label>
+</div>
+<div class="grid-4 mt-1">
+<label>Weight Allow <input id="weight_allow" type="number" readonly class="readonly-input"></label>
+<label>Load % <input id="load_pct" type="text" readonly class="readonly-input"></label>
+<label>Enc Penalty <input id="enc_penalty" type="number" readonly class="readonly-input"></label>
+</div>
+<div class="mt-1"><label><span class="weight-label">Carried:</span> <span id="wt_carried"></span> | <span class="weight-label">Backpack:</span> <span id="wt_backpack"></span> | <span class="weight-label">Saddlebags:</span> <span id="wt_saddlebags"></span> | <span class="weight-label">Elsewhere:</span> <span id="wt_elsewhere"></span></label></div>
+</div>
+</section>
+
+<section id="tab-magic" class="tab-panel">
+<div class="section-card parchment">
+<h2 class="section-title">Magical Rituals</h2>
+<h3 class="section-subtitle mt-1">Resources</h3>
+<div class="grid-3">
+<label>Ritual Ranks <input id="ritual_ranks" type="number"></label>
+<label>Time Bonus <select id="ritual_time_bonus"></select></label>
+<label>Blood Bonus <select id="ritual_blood_bonus"></select></label>
+<label>Consumed Items <select id="ritual_items_consumed"></select></label>
+<label>Non-Consumed Items <select id="ritual_items_not_consumed"></select></label>
+<label>Circumstance Mod <input id="ritual_circumstance" type="number"></label>
+</div>
+<h3 class="section-subtitle mt-1">Spell & Caster (Table 5-1a)</h3>
+<div class="grid-3">
+<label>Caster Level <input id="ritual_caster_level" type="number"></label>
+<label>Spell Level <input id="ritual_spell_level" type="number"></label>
+<label>Relative Level <input id="ritual_relative_level" type="text" readonly class="readonly-input"></label>
+<label>List Knowledge <select id="ritual_list_knowledge">
+  <option value="0">Know to spell's level (+0)</option>
+  <option value="-30">Know list but below the level (-30)</option>
+  <option value="-50">Do not know the list (-50)</option>
+</select></label>
+<label>Ranks Over Spell Level <input id="ritual_ranks_over" type="number" value="0"></label>
+<label>List Type <select id="ritual_list_type">
+  <option value="10">Own Base (+10)</option>
+  <option value="0">Open (0)</option>
+  <option value="-10">Closed (-10)</option>
+  <option value="-20">Evil, know the list (-20)</option>
+  <option value="-40">Other Base (-40)</option>
+  <option value="-50">Evil, do not know list (-50)</option>
+</select></label>
+<label>Not Own Realm <select id="ritual_wrong_realm">
+  <option value="0">Same realm (0)</option>
+  <option value="-50">Not own realm (-50)</option>
+</select></label>
+<label>Additional Spells <input id="ritual_extra_spells" type="number" value="0"></label>
+<label>Additional PP Invested (n&sup2;) <input id="ritual_extra_pp" type="number" value="0"></label>
+</div>
+<h3 class="section-subtitle mt-1">Auspicious / Inauspicious</h3>
+<div class="grid-3">
+<label>Time/Date <select id="ritual_auspicious_time">
+  <option value="0">None (0)</option>
+  <option value="5">Favorable (+5)</option>
+  <option value="10">Auspicious (+10)</option>
+  <option value="15">Very Auspicious (+15)</option>
+  <option value="20">Highly Auspicious (+20)</option>
+  <option value="25">Extremely Auspicious (+25)</option>
+  <option value="-5">Unfavorable (-5)</option>
+  <option value="-10">Inauspicious (-10)</option>
+  <option value="-15">Very Inauspicious (-15)</option>
+  <option value="-20">Highly Inauspicious (-20)</option>
+  <option value="-25">Extremely Inauspicious (-25)</option>
+</select></label>
+<label>Location <select id="ritual_auspicious_location">
+  <option value="0">None (0)</option>
+  <option value="5">Favorable (+5)</option>
+  <option value="10">Auspicious (+10)</option>
+  <option value="15">Very Auspicious (+15)</option>
+  <option value="20">Highly Auspicious (+20)</option>
+  <option value="25">Extremely Auspicious (+25)</option>
+  <option value="-5">Unfavorable (-5)</option>
+  <option value="-10">Inauspicious (-10)</option>
+  <option value="-15">Very Inauspicious (-15)</option>
+  <option value="-20">Highly Inauspicious (-20)</option>
+  <option value="-25">Extremely Inauspicious (-25)</option>
+</select></label>
+<label>Prophesy / Omens <select id="ritual_auspicious_prophesy">
+  <option value="0">None (0)</option>
+  <option value="5">Favorable (+5)</option>
+  <option value="10">Auspicious (+10)</option>
+  <option value="15">Very Auspicious (+15)</option>
+  <option value="20">Highly Auspicious (+20)</option>
+  <option value="-5">Unfavorable (-5)</option>
+  <option value="-10">Inauspicious (-10)</option>
+  <option value="-15">Very Inauspicious (-15)</option>
+  <option value="-20">Highly Inauspicious (-20)</option>
+</select></label>
+</div>
+<h3 class="section-subtitle mt-1">PP Sources</h3>
+<div class="grid-3">
+<label>PP Sources <select id="ritual_pp_sources">
+  <option value="0">Single Realm (0)</option>
+  <option value="-10">Two Realms (-10)</option>
+  <option value="-25">Three Realms (-25)</option>
+</select></label>
+<label>Spell Type <select id="ritual_spell_type">
+  <option value="Channeling">Channeling</option>
+  <option value="Essence">Essence</option>
+  <option value="Mentalism">Mentalism</option>
+  <option value="Arcane">Arcane</option>
+</select></label>
+</div>
+<h3 class="section-subtitle mt-1">Parameter Extensions (Table 5-2)</h3>
+<div class="grid-3">
+<label>Param: Weight Steps <input id="rit_param_weight" type="number" value="0"></label>
+<label>Param: Crit Steps <input id="rit_param_crit" type="number" value="0"></label>
+<label>Param: Hits Mult <input id="rit_param_hits" type="number" value="0"></label>
+<label>Param: AoE Doublings <input id="rit_param_aoe" type="number" value="0"></label>
+<label>Param: Range Doublings <input id="rit_param_range" type="number" value="0"></label>
+<label>Param: Duration Steps <select id="rit_param_duration"></select></label>
+<label>Remove (C) <select id="rit_param_remove_c">
+  <option value="0">No (0)</option>
+  <option value="-25">Yes (-25)</option>
+</select></label>
+<label>No Dur to 1 Rnd <select id="rit_param_no_dur">
+  <option value="0">No (0)</option>
+  <option value="-50">Yes (-50)</option>
+</select></label>
+<label>Concentration to (C) <select id="rit_param_conc_to_c">
+  <option value="0">No (0)</option>
+  <option value="-20">Yes (-20)</option>
+</select></label>
+<label>Param: Other Steps <input id="rit_param_other" type="number" value="0"></label>
+</div>
+<div class="panel-gold mt-1"><span>Total Ritual Bonus: <input id="total_ritual_bonus" type="number" readonly class="readonly-input"></span><span>Ritual Roll: <input id="ritual_roll" type="number" value="50"></span></div>
+<div class="mt-1"><label>Result: <input id="ritual_result_text" type="text" readonly class="readonly-input" style="width:100%"></label></div>
+</div>
+</section>
+
+<section id="tab-rituals" class="tab-panel">
+<div class="section-card parchment">
+<h2 class="section-title">Spellcasting Modifiers (Table 4-2)</h2>
+<h3 class="section-subtitle mt-1">Spell & Caster</h3>
+<div class="grid-3">
+<label>List Ranks <input id="cast_list_ranks" type="number" value="0"></label>
+<label>List Type <select id="cast_list_type">
+  <option value="5">Own Base (+5)</option>
+  <option value="0">Open (0)</option>
+  <option value="-5">Closed (-5)</option>
+  <option value="-10">Other List (-10)</option>
+</select></label>
+<label>Realm Stat Bonus <input id="cast_realm_stat" type="number" readonly class="readonly-input"></label>
+<label>Spell Level (for overcast) <input id="cast_spell_level" type="number" value="1"></label>
+<label>Overcast Penalty (auto) <input id="cast_overcast_penalty" type="text" readonly class="readonly-input"></label>
+<label>Preparation Rounds <select id="cast_prep_rounds">
+  <option value="0">0 (+0)</option>
+  <option value="1">1 (+10)</option>
+  <option value="2">2 (+20, max)</option>
+</select></label>
+</div>
+<h3 class="section-subtitle mt-1">Caster Modifiers</h3>
+<div class="grid-3">
+<label>Hands <select id="cast_hands">
+  <option value="None">None</option>
+  <option value="One">One free</option>
+  <option value="Two">Two free</option>
+</select></label>
+<label>Voice <select id="cast_voice">
+  <option value="None">None</option>
+  <option value="Whisper">Whisper</option>
+  <option value="Normal">Normal</option>
+  <option value="Shout">Shout</option>
+</select></label>
+<label>Subtlety <select id="cast_subtlety">
+  <option value="None">None (0)</option>
+  <option value="Elemental">Elemental</option>
+  <option value="Force">Force</option>
+  <option value="Informational">Informational</option>
+  <option value="Utility">Utility</option>
+</select></label>
+<label>Fast Cast <select id="cast_fast">
+  <option value="0">None (0)</option>
+  <option value="-25">3 AP (-25)</option>
+  <option value="-50">2 AP (-50)</option>
+</select></label>
+<label>Helmet <select id="cast_helmet">
+  <option value="1">None (AT 1-2, +0)</option>
+  <option value="3">Light (AT 3, -25 Mentalism)</option>
+  <option value="4">Medium (AT 4-6, -50 Mentalism)</option>
+  <option value="7">Heavy (AT 7-10, -75 Mentalism)</option>
+</select></label>
+<label>Body Armor <select id="cast_body_armor">
+  <option value="None">None (0)</option>
+  <option value="Leather">Leather (-4×Enc% Essence)</option>
+  <option value="Metal">Metal (-3×Enc% Chan / -4×Enc% Ess)</option>
+</select></label>
+<label>Special Modifier <input id="cast_special" type="number"></label>
+<label>Armor Encumbrance % <input id="cast_armor_enc_pct" type="text" readonly class="readonly-input"></label>
+</div>
+<h3 class="section-subtitle mt-1">Results</h3>
+<div class="grid-3">
+<label>Casting Roll <input id="cast_roll" type="number" value="50"></label>
+<label>Final Cast Mod <input id="final_cast_mod" type="number" readonly class="readonly-input"></label>
+<label>Cast Result <input id="cast_result_total" type="number" readonly class="readonly-input final-large-num"></label>
+</div>
+<h3 class="section-subtitle mt-1">Spell Mastery (Section 4.6)</h3>
+<div class="grid-3">
+<label>Mastery Skill Bonus <input id="mastery_skill_bonus" type="number"></label>
+<label>Mastery Difficulty <input id="mastery_difficulty" type="number"></label>
+<label>Required Roll <input id="mastery_required" type="number" readonly class="readonly-input"></label>
+<label>Mastery Roll <input id="mastery_roll" type="number" value="50"></label>
+<label>Mastery Result <input id="mastery_result" type="text" readonly class="readonly-input"></label>
+</div>
+</div>
+</section>
+
+</main>
+<div id="aboutModal" class="modal-overlay">
+<div class="modal-box about-modal-box">
+<h2>&#9432; About RMU Character Manager</h2>
+<div class="about-content">
+<p><strong>RMU Character Manager v1.5 by Markus Helander.</strong></p>
+<p><strong>RMU Character Manager</strong> is a single-page browser application for creating and managing <strong>Rolemaster Unified (RMU)</strong> characters.</p>
+<p>Built entirely in client-side JavaScript — no server, no database, no installation. All data lives in your browser's localStorage and can be exported as JSON files.</p>
+<h3>What you can do</h3>
+<ul>
+<li><strong>Character creation</strong> — 37 races, 22 professions, cultures, stats, and 33 skill categories with per-profession cost tables</li>
+<li><strong>Profession Skill Selection</strong> — Selectable <code>Prof</code> checkbox for every skill with dynamic <code>Prof Bonus</code> (+1 per rank)</li>
+<li><strong>Dynamic Realm Category Stats</strong> — Power Manipulation (Em/Em, In/In, Pr/Pr) and Spellcasting (Em, In, Pr) category stats update dynamically based on active Realm</li>
+<li><strong>Editable Lore &amp; Survival skills</strong> — Editable names for all Lore skills with custom line addition buttons for Creature, Historic, Materials, Racial, Region, Religion, Spell, and Custom Lore</li>
+<li><strong>171 spell lists</strong> — Browse all Base, Open, Closed, Arcane, and Restricted lists with full AoE, Duration, Range, and Type data</li>
+<li><strong>Spellcasting calculator</strong> — Full SCR formula per Table 4-2 with hands, voice, subtlety, armor penalty, prep cap, and overcasting</li>
+<li><strong>Ritual calculator</strong> — Complete Table 5-1a alignment with 21 parameters including PP sources, blood sacrifice, and auspices</li>
+<li><strong>Racial Talents &amp; Flaws</strong> — 120 talents across 7 categories with tier-based DP cost calculation</li>
+<li><strong>Combat tools</strong> — Weapons, mounts, initiative, movement, attack/defense calculator, pace table</li>
+<li><strong>Character database</strong> — Save/load/delete multiple characters in-browser with explicit confirmation prompts</li>
+<li><strong>House Rules mode</strong> — Editable skill costs across all skill groups</li>
+<li><strong>Export / Import</strong> — JSON backup and restore for sharing</li>
+<li><strong>Printable sheet</strong> — Formatted character sheet for printing with active weapon stats and profession tags</li>
+<li><strong>Dark / Light theme</strong> — Toggle at any time</li>
+</ul>
+<h3>Data sources</h3>
+<p>All game data is derived from <strong>RMU Core Law</strong> and <strong>RMU Spell Law</strong> by Iron Crown Enterprises. This is an unofficial fan project for personal/table use.</p>
+<h3>Tech</h3>
+<p>Pure HTML + CSS + JavaScript (ES5-compatible, no frameworks, no build step). Just open <code>index.html</code> in any browser.</p>
+<h3>License</h3>
+<p><strong>Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)</strong></p>
+<p>This license requires that reusers give credit to the creator. It allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, for noncommercial purposes only.</p>
+<ul>
+<li><strong>BY (Attribution)</strong> — Credit must be given to the creator (Markus Helander).</li>
+<li><strong>NC (NonCommercial)</strong> — Only noncommercial use of your work is permitted. Noncommercial means not primarily intended for or directed towards commercial advantage or monetary compensation.</li>
+</ul>
+</div>
+<button id="aboutCloseBtn" class="btn-action">Close</button>
+</div>
+</div>
+<div id="characterModal" class="modal-overlay">
+<div class="modal-box">
+<h2>Character Manager</h2>
+<div class="char-modal-grid">
+<div class="char-list-panel"><h3>Saved Characters</h3><div id="charList"></div></div>
+<div class="char-action-panel"><h3>Actions</h3><label>Name <input id="charSaveName" type="text"></label><div class="char-buttons"><button id="charSaveBtn" class="btn-save">Save</button><button id="charLoadBtn" class="btn-action">Load</button><button id="charDeleteBtn" class="btn-action">Delete</button><button id="charNewBtn" class="btn-action">New</button></div></div>
+</div>
+<button id="charCloseBtn" class="btn-action" style="margin-top:1rem">Close</button>
+</div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/profession_base_lists.js"></script>
+<script src="js/open_closed_evil_lists.js"></script>
+<script src="js/spell_column_data.js"></script>
+<script src="js/calculations.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cultures.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/export.js"></script>
+<script src="db/db.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
