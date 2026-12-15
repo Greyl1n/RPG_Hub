@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rolemaster Unified (RMU) — NPC Studio &amp; Generator</title>
+<style>
+:root {
+  --bg: #0c0e17;
+  --bg-panel: #131626;
+  --bg-card: #191d33;
+  --bg-input: #0e101c;
+  --border: #2a3154;
+  --border-strong: #414c7e;
+  --text: #eef1fc;
+  --text-muted: #9da8cf;
+  --text-dim: #68739c;
+  --indigo: #6366f1;
+  --indigo-soft: rgba(99, 102, 241, 0.18);
+  --gold: #eab308;
+  --gold-soft: rgba(234, 179, 8, 0.15);
+  --crimson: #ef4444;
+  --crimson-soft: rgba(239, 68, 68, 0.16);
+  --emerald: #22c55e;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); line-height: 1.45;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(12, 14, 23, 0.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border); padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--indigo-soft); border: 1px solid rgba(99, 102, 241, 0.55);
+  color: var(--gold); font-size: 1.2rem;
+}
+.brand h1 { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.15; }
+.brand span { font-size: 0.76rem; color: var(--text-muted); }
+
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+}
+.btn:hover { background: #232947; border-color: var(--border-strong); }
+.btn-primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); background: var(--indigo); }
+.btn-gold { background: var(--gold-soft); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+.btn-danger { background: var(--crimson-soft); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+.btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+.btn-xs { padding: 2px 7px; font-size: 0.72rem; }
+
+.layout {
+  max-width: 1420px; margin: 0 auto; padding: 18px 20px 40px;
+  display: grid; grid-template-columns: 315px 1fr; gap: 18px; align-items: start;
+}
+.sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 74px; }
+
+.panel {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 15px;
+}
+.panel-title {
+  margin: 0 0 12px; font-family: var(--font-serif); font-size: 0.98rem; color: var(--gold);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.input, .select, .textarea {
+  width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-input);
+  color: var(--text); font-size: 0.85rem;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--gold); }
+.textarea { resize: vertical; min-height: 68px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.preset-btn {
+  padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-muted); font-size: 0.73rem;
+  font-weight: 600; text-align: left; cursor: pointer; transition: all 0.14s ease;
+}
+.preset-btn:hover { color: var(--text); border-color: var(--gold); background: var(--gold-soft); }
+
+.roster-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.roster-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer;
+}
+.roster-item:hover { border-color: var(--border-strong); }
+.roster-item.active { border-color: var(--gold); background: var(--gold-soft); }
+.roster-meta { min-width: 0; }
+.roster-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roster-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sheet { display: flex; flex-direction: column; gap: 16px; }
+
+.dice-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: var(--radius); background: #111424; border: 1px solid var(--indigo);
+}
+.roll-result { font-size: 0.85rem; font-weight: 600; flex: 1; min-width: 240px; }
+.badge-oe { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--gold); color: #161103; font-weight: 800; font-size: 0.74rem; margin-left: 6px; }
+.badge-fumble { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--crimson); color: #fff; font-weight: 800; font-size: 0.74rem; margin-left: 6px; }
+
+.sheet-banner {
+  background: linear-gradient(135deg, #161936 0%, #171a2d 65%, #231e16 100%);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.sheet-banner::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--indigo), var(--gold));
+}
+
+.identity-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.7fr; gap: 10px; margin-bottom: 12px; }
+.name-input { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; padding: 6px 10px; }
+
+.derived-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.derived-pill {
+  padding: 5px 11px; border-radius: 8px; background: rgba(12, 14, 23, 0.75);
+  border: 1px solid var(--border); font-size: 0.79rem;
+}
+.derived-pill strong { color: var(--gold); margin-left: 4px; }
+
+.vitals-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
+.vital-box {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+}
+.vital-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.vital-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.vital-nums { display: flex; align-items: center; gap: 5px; font-weight: 800; }
+.vital-num-input { width: 58px; text-align: center; font-weight: 800; font-size: 1rem; padding: 4px 6px; }
+
+.bar-track { height: 8px; border-radius: 999px; background: var(--bg-input); overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border); }
+.bar-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #22c55e); transition: width 0.2s ease; }
+.bar-pp { background: linear-gradient(90deg, #4f46e5, #38bdf8); }
+.vital-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.rmu-status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.status-mini {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px;
+  padding: 6px; text-align: center; font-size: 0.72rem;
+}
+.status-mini strong { display: block; font-size: 0.92rem; color: var(--gold); margin: 2px 0; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 4px; text-align: center;
+}
+.stat-name { font-size: 0.74rem; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+.stat-input { width: 50px; text-align: center; font-size: 0.95rem; font-weight: 800; padding: 3px; }
+.stat-bonus { font-size: 0.76rem; font-weight: 800; color: var(--indigo); margin-top: 4px; }
+
+.rr-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.rr-card {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 6px; text-align: center; cursor: pointer;
+}
+.rr-card:hover { border-color: var(--gold); }
+.rr-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+.rr-val { font-size: 0.95rem; font-weight: 800; color: var(--gold); }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.data-table th {
+  text-align: left; font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 7px 8px; border-bottom: 1px solid rgba(42, 49, 84, 0.55); vertical-align: middle; }
+
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
+.skill-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 10px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border);
+}
+.skill-name { font-size: 0.82rem; font-weight: 600; }
+.skill-right { display: flex; align-items: center; gap: 5px; }
+.skill-val { width: 48px; text-align: center; padding: 3px; font-weight: 800; font-size: 0.82rem; color: var(--gold); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.spell-chip {
+  display: inline-block; padding: 5px 10px; border-radius: 6px;
+  background: var(--indigo-soft); border: 1px solid rgba(99, 102, 241, 0.4);
+  font-size: 0.8rem; margin: 0 6px 6px 0;
+}
+.empty-hint { font-size: 0.8rem; color: var(--text-dim); font-style: italic; margin: 4px 0; }
+
+@media (max-width: 1080px) { .stat-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .vitals-grid { grid-template-columns: 1fr; }
+  .identity-row { grid-template-columns: 1fr 1fr; }
+  .rr-grid { grid-template-columns: repeat(3, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .app-header, .sidebar, .dice-bar, .no-print, .vital-controls, .btn { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .panel, .sheet-banner, .vital-box, .stat-card, .skill-row, .rr-card, .status-mini {
+    background: #fff !important; color: #111 !important; border-color: #3730a3 !important;
+  }
+  .input, .select, .textarea { border: none !important; background: transparent !important; color: #111 !important; padding: 0 !important; }
+  .panel-title, .stat-name, .rr-val, .derived-pill strong { color: #312e81 !important; }
+}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">⚔</div>
+      <div>
+        <h1>Rolemaster Unified NPC Studio <span style="font-size:0.75rem;opacity:0.75;">v1.0.1</span></h1>
+        <span>RMU Gamemaster NPC Generator • Open-Ended d100 • Bleeding/Stun Tracker</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="quickRollNpcBtn" type="button" class="btn btn-primary">🎲 Random NPC</button>
+      <button id="saveNpcBtn" type="button" class="btn btn-gold">💾 Save Roster</button>
+      <button id="duplicateNpcBtn" type="button" class="btn">📋 Duplicate</button>
+      <button id="printBtn" type="button" class="btn">🖨 Print</button>
+      <button id="exportJsonBtn" type="button" class="btn">⬇ Export</button>
+      <button id="importJsonBtn" type="button" class="btn">⬆ Import</button>
+      <input id="importFileInput" type="file" accept=".json" style="display:none">
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2 class="panel-title">RMU NPC Generator</h2>
+
+        <div class="field">
+          <label>Quick Archetypes</label>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="genRace">Race</label>
+            <select id="genRace" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="genProf">Profession</label>
+            <select id="genProf" class="select"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="genLevel">Level (1–20)</label>
+          <select id="genLevel" class="select"></select>
+        </div>
+
+        <button id="generateCustomBtn" type="button" class="btn btn-primary" style="width:100%;">
+          🎲 Generate Custom NPC
+        </button>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Saved Roster</span>
+          <span id="rosterCount" style="font-size:0.74rem;color:var(--text-muted);font-family:var(--font-sans);">0</span>
+        </h2>
+        <div class="field">
+          <input id="rosterSearch" type="search" class="input" placeholder="Filter saved NPCs...">
+        </div>
+        <div id="rosterList" class="roster-list"></div>
+      </section>
+    </aside>
+
+    <main class="sheet">
+      <!-- Open-Ended d100 Dice Bar -->
+      <section class="dice-bar" aria-label="RMU Open-Ended d100 Roller">
+        <div id="rollResult" class="roll-result">Click any Weapon OB, Skill, Resistance Roll, or Initiative (Open-Ended d100: 96–100 explodes up, 01–05 explodes down).</div>
+        <div style="display:flex;gap:6px;">
+          <button id="rollInitBtn" type="button" class="btn btn-sm btn-gold">⚡ Init (2d10)</button>
+          <button id="rollFreeD100Btn" type="button" class="btn btn-sm">🎲 d100 OE</button>
+        </div>
+      </section>
+
+      <!-- Identity Banner -->
+      <section class="sheet-banner">
+        <div class="identity-row">
+          <div class="field" style="margin:0;">
+            <label for="npcName">NPC Name</label>
+            <input id="npcName" type="text" class="input name-input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcRace">Race</label>
+            <select id="npcRace" class="select"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcProf">Profession</label>
+            <select id="npcProf" class="select"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcLevel">Level</label>
+            <input id="npcLevel" type="number" class="input" min="1" max="30">
+          </div>
+        </div>
+        <div id="derivedStrip" class="derived-strip"></div>
+      </section>
+
+      <!-- Hits, PP, Bleeding/Stun & Armor -->
+      <section class="vitals-grid">
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Concussion Hits (HP)</span>
+            <div class="vital-nums">
+              <input id="hpCurrent" type="number" class="input vital-num-input" min="-50" max="999">
+              <span style="color:var(--text-dim);">/</span>
+              <input id="hpMax" type="number" class="input vital-num-input" min="1" max="999">
+            </div>
+          </div>
+          <div class="bar-track"><div id="hpBar" class="bar-fill" style="width:100%"></div></div>
+          <div class="vital-controls">
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-20">-20</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-10">-10</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-5">-5</button>
+            <button type="button" class="btn btn-xs" data-hp="5">+5</button>
+            <button type="button" class="btn btn-xs btn-gold" data-hp="full">Full</button>
+          </div>
+        </div>
+
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Power Points (PP)</span>
+            <div class="vital-nums">
+              <input id="ppCurrent" type="number" class="input vital-num-input" min="0" max="999">
+              <span style="color:var(--text-dim);">/</span>
+              <input id="ppMax" type="number" class="input vital-num-input" min="0" max="999">
+            </div>
+          </div>
+          <div class="bar-track"><div id="ppBar" class="bar-fill bar-pp" style="width:100%"></div></div>
+          <div class="vital-controls">
+            <button type="button" class="btn btn-xs btn-danger" data-pp="-5">-5</button>
+            <button type="button" class="btn btn-xs btn-danger" data-pp="-1">-1</button>
+            <button type="button" class="btn btn-xs" data-pp="1">+1</button>
+            <button type="button" class="btn btn-xs btn-gold" data-pp="full">Full</button>
+          </div>
+        </div>
+
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Combat Status &amp; AT</span>
+            <button id="tickRoundBtn" type="button" class="btn btn-xs btn-primary no-print">Next Rd</button>
+          </div>
+          <div class="rmu-status-row">
+            <div class="status-mini">
+              <span>Bleed/Rd</span>
+              <input id="bleedVal" type="number" class="input" style="padding:2px;text-align:center;font-weight:800;" min="0" max="50">
+            </div>
+            <div class="status-mini">
+              <span>Stun Rds</span>
+              <input id="stunVal" type="number" class="input" style="padding:2px;text-align:center;font-weight:800;" min="0" max="50">
+            </div>
+            <div class="status-mini">
+              <span>Penalty</span>
+              <input id="penaltyVal" type="number" class="input" style="padding:2px;text-align:center;font-weight:800;" min="-150" max="0">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 RMU Stats & Resistance Rolls -->
+      <section class="panel">
+        <h2 class="panel-title">RMU Stats &amp; Resistance Rolls (Click RR to Roll)</h2>
+        <div id="statGrid" class="stat-grid"></div>
+        <div id="rrGrid" class="rr-grid"></div>
+      </section>
+
+      <!-- Attacks / OB Table -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Weapons &amp; Offensive Bonuses (OB)</span>
+          <div style="display:flex;gap:6px;" class="no-print">
+            <select id="addWeaponSelect" class="select" style="width:auto;padding:4px 8px;font-size:0.78rem;"></select>
+            <button id="addWeaponBtn" type="button" class="btn btn-sm">+ Add</button>
+          </div>
+        </h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Weapon</th>
+              <th>OB</th>
+              <th>Attack Table / Crit</th>
+              <th>Fumble</th>
+              <th class="no-print" style="text-align:right;">Attack Roll</th>
+            </tr>
+          </thead>
+          <tbody id="weaponsBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Key Skills -->
+      <section class="panel">
+        <h2 class="panel-title">Key Skills (Click 🎲 for Open-Ended d100)</h2>
+        <div id="skillsGrid" class="skills-grid"></div>
+      </section>
+
+      <!-- Spells & GM Notes -->
+      <div class="two-col">
+        <section class="panel">
+          <h2 class="panel-title">Spell Lists &amp; Realm</h2>
+          <div id="realmInfo" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;"></div>
+          <div id="spellsList"></div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Roleplay Hooks &amp; GM Notes</h2>
+          <div class="field">
+            <label for="npcAppearance">Appearance &amp; Gear</label>
+            <input id="npcAppearance" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcLoot">Treasure &amp; Coin</label>
+            <input id="npcLoot" type="text" class="input">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="npcNotes">GM Encounter Notes</label>
+            <textarea id="npcNotes" class="textarea" placeholder="Tactics, parry split, spell prep, faction ties..."></textarea>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "rmu_npc_roster_v1";
+
+  const RACES = [
+    { id: "common_man", name: "Common Man", hpBase: 30, rrMods: { ch: 0, es: 0, me: 0, ph: 0, fe: 0 }, names: ["Aldric", "Beren", "Cael", "Daria", "Elowen", "Garrick", "Rowan", "Torin"] },
+    { id: "high_man", name: "High Man", hpBase: 38, rrMods: { ch: 5, es: 5, me: 5, ph: 5, fe: 5 }, names: ["Aranor", "Calen", "Elenwe", "Faramir", "Haldir", "Isil", "Valandil"] },
+    { id: "wood_elf", name: "Wood Elf", hpBase: 28, rrMods: { ch: 0, es: 10, me: 5, ph: 5, fe: 5 }, names: ["Aelion", "Faelar", "Lirael", "Mirel", "Syllana", "Thrand", "Vael"] },
+    { id: "dwarf", name: "Dwarf", hpBase: 40, rrMods: { ch: 0, es: 15, me: 10, ph: 15, fe: 10 }, names: ["Balin", "Dain", "Durin", "Gimli", "Kili", "Nori", "Thrain"] },
+    { id: "halfling", name: "Halfling", hpBase: 22, rrMods: { ch: 10, es: 15, me: 15, ph: 10, fe: 5 }, names: ["Bungo", "Cora", "Drogo", "Milo", "Pippin", "Rosie", "Toby"] },
+    { id: "common_orc", name: "Common Orc", hpBase: 32, rrMods: { ch: -5, es: -5, me: -5, ph: 10, fe: -5 }, names: ["Azog", "Bolg", "Gorg", "Grish", "Lagduf", "Shagrat", "Ugluk"] },
+    { id: "greater_orc", name: "Greater Orc (Uruk)", hpBase: 44, rrMods: { ch: 0, es: 0, me: 0, ph: 15, fe: 10 }, names: ["Gothmog", "Kargath", "Lurtz", "Mauhur", "Urzul", "Vrak"] }
+  ];
+
+  const PROFESSIONS = [
+    { id: "fighter", name: "Fighter", realm: "Arms", at: 7, shieldDb: 20, obPerLv: 9, hpPerLv: 11, ppPerLv: 0, weapons: ["broadsword", "longbow"], skills: ["Perception", "Athletics", "Armor", "Riding", "Tactics", "Tracking"], spells: [] },
+    { id: "rogue", name: "Rogue / Assassin", realm: "Arms", at: 4, shieldDb: 0, obPerLv: 7, hpPerLv: 8, ppPerLv: 0, weapons: ["shortsword", "dagger", "shortbow"], skills: ["Stalking", "Hiding", "Perception", "Trickery", "Locks & Traps", "Acrobatics"], spells: [] },
+    { id: "ranger", name: "Ranger / Scout", realm: "Channeling", at: 5, shieldDb: 10, obPerLv: 7, hpPerLv: 9, ppPerLv: 2, weapons: ["longbow", "broadsword"], skills: ["Tracking", "Perception", "Stalking", "Foraging", "Riding", "Survival"], spells: ["Nature's Lore", "Path Mastery", "Moving Ways"] },
+    { id: "cleric", name: "Cleric / Priest", realm: "Channeling", at: 6, shieldDb: 15, obPerLv: 5, hpPerLv: 8, ppPerLv: 4, weapons: ["mace"], skills: ["Perception", "Lore (Religion)", "First Aid", "Diplomacy", "Spellcasting", "Channeling"], spells: ["Blood Law", "Bone Law", "Protections", "Calm Spirits", "Repulsions"] },
+    { id: "magician", name: "Magician", realm: "Essence", at: 1, shieldDb: 0, obPerLv: 3, hpPerLv: 5, ppPerLv: 5, weapons: ["quarterstaff", "fire_bolt"], skills: ["Perception", "Spellcasting", "Rune Reading", "Lore (Arcane)", "Attunement"], spells: ["Fire Law", "Ice Law", "Earth Law", "Shield Mastery", "Essence's Perceptions"] },
+    { id: "mentalist", name: "Mentalist / Mystic", realm: "Mentalism", at: 2, shieldDb: 0, obPerLv: 4, hpPerLv: 6, ppPerLv: 5, weapons: ["dagger", "mind_blast"], skills: ["Perception", "Spellcasting", "Sense Ambush", "Diplomacy", "Meditation"], spells: ["Mind Control", "Cloaking", "Presence", "Sense Mastery", "Illusions"] },
+    { id: "paladin", name: "Paladin / Champion", realm: "Channeling", at: 9, shieldDb: 25, obPerLv: 8, hpPerLv: 10, ppPerLv: 2, weapons: ["two_handed_sword", "broadsword"], skills: ["Perception", "Riding", "Leadership", "Armor", "First Aid", "Tactics"], spells: ["Holy Arms", "Inspiring Ways", "Protections"] }
+  ];
+
+  const WEAPONS_CATALOG = [
+    { id: "broadsword", name: "Broadsword", table: "1H Edged (Slash)", fumble: "01-03" },
+    { id: "shortsword", name: "Shortsword", table: "1H Edged (Puncture/Slash)", fumble: "01-02" },
+    { id: "two_handed_sword", name: "Two-Handed Sword", table: "2H Weapon (Slash/Crush)", fumble: "01-05" },
+    { id: "battleaxe", name: "Battle Axe", table: "1H/2H Edged (Slash/Crush)", fumble: "01-04" },
+    { id: "mace", name: "Mace / Morning Star", table: "1H Concussion (Crush)", fumble: "01-03" },
+    { id: "spear", name: "Spear", table: "Polearm (Puncture)", fumble: "01-04" },
+    { id: "dagger", name: "Dagger", table: "1H Edged (Puncture)", fumble: "01-01" },
+    { id: "quarterstaff", name: "Quarterstaff", table: "2H Concussion (Crush)", fumble: "01-03" },
+    { id: "shortbow", name: "Shortbow", table: "Missile (Puncture)", fumble: "01-04" },
+    { id: "longbow", name: "Longbow", table: "Missile (Puncture)", fumble: "01-05" },
+    { id: "crossbow", name: "Heavy Crossbow", table: "Missile (Puncture)", fumble: "01-05" },
+    { id: "fire_bolt", name: "Fire Bolt (Spell)", table: "Elemental Ball/Bolt (Heat)", fumble: "01-02" },
+    { id: "mind_blast", name: "Mind Attack (Spell)", table: "Directed Spell (Impact)", fumble: "01-02" }
+  ];
+
+  const ARMOR_NAMES = {
+    1: "AT 1 (Skin / Robes)", 2: "AT 2 (Heavy Cloth)", 3: "AT 3 (Soft Leather)",
+    4: "AT 4 (Rigid Leather)", 5: "AT 5 (Reinforced Leather)", 6: "AT 6 (Chain Shirt)",
+    7: "AT 7 (Full Chain)", 8: "AT 8 (Breastplate / Half-Plate)", 9: "AT 9 (Full Plate)", 10: "AT 10 (Heavy Plate)"
+  };
+
+  const PRESETS = [
+    { label: "Town Guard (L1)", race: "common_man", prof: "fighter", level: 1 },
+    { label: "Bandit (L2)", race: "common_man", prof: "rogue", level: 2 },
+    { label: "Orc Warrior (L3)", race: "common_orc", prof: "fighter", level: 3 },
+    { label: "Elven Ranger (L4)", race: "wood_elf", prof: "ranger", level: 4 },
+    { label: "Dwarf Fighter (L5)", race: "dwarf", prof: "fighter", level: 5 },
+    { label: "Guild Assassin (L5)", race: "common_man", prof: "rogue", level: 5 },
+    { label: "Cleric Priest (L6)", race: "high_man", prof: "cleric", level: 6 },
+    { label: "Essence Mage (L6)", race: "wood_elf", prof: "magician", level: 6 },
+    { label: "Mystic (L7)", race: "high_man", prof: "mentalist", level: 7 },
+    { label: "Uruk Warlord (L10)", race: "greater_orc", prof: "paladin", level: 10 }
+  ];
+
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const fmtMod = (m) => (m >= 0 ? `+${m}` : `${m}`);
+  const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function rmuStatBonus(val) {
+    if (val >= 100) return 15;
+    if (val >= 98) return 12;
+    if (val >= 95) return 10;
+    if (val >= 90) return 8;
+    if (val >= 85) return 6;
+    if (val >= 75) return 4;
+    if (val >= 65) return 2;
+    if (val >= 40) return 0;
+    if (val >= 25) return -2;
+    return -5;
+  }
+
+  let state = { npc: null, roster: [] };
+  function loadRoster() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); state.roster = raw ? JSON.parse(raw) : []; if (!Array.isArray(state.roster)) state.roster = []; }
+    catch { state.roster = []; }
+  }
+  function saveRoster() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.roster)); } catch {} }
+
+  function generateNpc(opts) {
+    const o = opts || {};
+    const race = o.race && o.race !== "any" ? (RACES.find((r) => r.id === o.race) || pick(RACES)) : pick(RACES);
+    const prof = o.prof && o.prof !== "any" ? (PROFESSIONS.find((p) => p.id === o.prof) || pick(PROFESSIONS)) : pick(PROFESSIONS);
+    const level = clamp(parseInt(o.level, 10) || rand(1, 8), 1, 20);
+
+    const stats = {};
+    ["Ag", "Co", "Em", "In", "Me", "Pr", "Qu", "Re", "SD", "St"].forEach((k) => {
+      stats[k] = clamp(rand(45, 88) + Math.floor(level / 2), 20, 100);
+    });
+    if (prof.realm === "Arms") { stats.St = clamp(stats.St + 12, 60, 100); stats.Qu = clamp(stats.Qu + 8, 55, 100); }
+    if (prof.realm === "Essence") stats.Em = clamp(stats.Em + 15, 70, 100);
+    if (prof.realm === "Channeling") stats.In = clamp(stats.In + 15, 70, 100);
+    if (prof.realm === "Mentalism") stats.Pr = clamp(stats.Pr + 15, 70, 100);
+
+    const hpMax = Math.max(15, race.hpBase + level * prof.hpPerLv + rmuStatBonus(stats.Co) * 2);
+    const ppMax = prof.ppPerLv > 0 ? Math.max(4, level * prof.ppPerLv + Math.max(0, rmuStatBonus(stats.Em) + rmuStatBonus(stats.In))) : 0;
+    const baseOb = 25 + level * prof.obPerLv + rmuStatBonus(stats.St);
+
+    const weapons = prof.weapons.map((wId, idx) => {
+      const w = WEAPONS_CATALOG.find((x) => x.id === wId) || WEAPONS_CATALOG[0];
+      return { ...w, ob: Math.max(15, baseOb - idx * 12) };
+    });
+
+    const skills = {};
+    prof.skills.forEach((sk) => {
+      skills[sk] = 15 + level * 6 + rand(0, 10);
+    });
+
+    const rrBase = level * 3;
+    const rrs = {
+      Channeling: rrBase + rmuStatBonus(stats.In) * 2 + (race.rrMods.ch || 0),
+      Essence: rrBase + rmuStatBonus(stats.Em) * 2 + (race.rrMods.es || 0),
+      Mentalism: rrBase + rmuStatBonus(stats.Pr) * 2 + (race.rrMods.me || 0),
+      Physical: rrBase + rmuStatBonus(stats.Co) * 2 + (race.rrMods.ph || 0),
+      Fear: rrBase + rmuStatBonus(stats.SD) * 2 + (race.rrMods.fe || 0)
+    };
+
+    return {
+      id: "rmu_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name: pick(race.names),
+      race: race.id,
+      profession: prof.id,
+      realm: prof.realm,
+      level,
+      at: prof.at,
+      shieldDb: prof.shieldDb,
+      stats,
+      hp: hpMax,
+      hpMax,
+      pp: ppMax,
+      ppMax,
+      bleed: 0,
+      stun: 0,
+      penalty: 0,
+      rrs,
+      weapons,
+      skills,
+      spells: [...prof.spells],
+      appearance: `${ARMOR_NAMES[prof.at]}, travel cloak, seasoned gaze.`,
+      loot: `${level * rand(2, 6)} gp, ${rand(5, 25)} sp, potions/herbs`,
+      notes: ""
+    };
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  function initSelects() {
+    $("genRace").innerHTML = '<option value="any">Any Race</option>' + RACES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+    $("npcRace").innerHTML = RACES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+    $("genProf").innerHTML = '<option value="any">Any Profession</option>' + PROFESSIONS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+    $("npcProf").innerHTML = PROFESSIONS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+    $("genLevel").innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map((lv) => `<option value="${lv}" ${lv === 3 ? "selected" : ""}>Level ${lv}</option>`).join("");
+    $("addWeaponSelect").innerHTML = WEAPONS_CATALOG.map((w) => `<option value="${w.id}">${w.name}</option>`).join("");
+
+    const pg = $("presetGrid");
+    pg.replaceChildren();
+    PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "preset-btn"; btn.textContent = p.label;
+      btn.addEventListener("click", () => { state.npc = generateNpc(p); renderSheet(); });
+      pg.appendChild(btn);
+    });
+  }
+
+  function rollOpenEndedD100(label, bonus, fumbleMax) {
+    const npc = state.npc;
+    const pen = npc.penalty || 0;
+    let first = rand(1, 100);
+    let chain = [first];
+    let oeTotal = first;
+    let badge = "";
+
+    if (fumbleMax && first <= fumbleMax) {
+      badge = `<span class="badge-fumble">FUMBLE! (UM ${first})</span>`;
+    } else if (first >= 96) {
+      let next = rand(1, 100);
+      chain.push(`+${next}`);
+      oeTotal += next;
+      while (next >= 96 && chain.length < 6) { next = rand(1, 100); chain.push(`+${next}`); oeTotal += next; }
+      badge = '<span class="badge-oe">HIGH OPEN-ENDED!</span>';
+    } else if (first <= 5) {
+      let next = rand(1, 100);
+      chain.push(`-${next}`);
+      oeTotal -= next;
+      while (next >= 96 && chain.length < 6) { next = rand(1, 100); chain.push(`-${next}`); oeTotal -= next; }
+      badge = '<span class="badge-fumble">LOW OPEN-ENDED!</span>';
+    }
+
+    const finalTotal = oeTotal + (bonus || 0) + pen;
+    const penStr = pen ? ` ${pen}(Pen)` : "";
+    $("rollResult").innerHTML = `<strong>${escapeHtml(label)}</strong>: d100[${chain.join(" ")}] ${fmtMod(bonus || 0)}${penStr} = <strong style="color:var(--gold);font-size:1.05rem;">${finalTotal}</strong> ${badge}`;
+  }
+
+  function renderDerivedAndVitals() {
+    const npc = state.npc;
+    const quDb = rmuStatBonus(npc.stats.Qu) * 3;
+    const totalDb = quDb + (npc.shieldDb || 0);
+    $("derivedStrip").innerHTML = `
+      <span class="derived-pill">Armor:<strong>${ARMOR_NAMES[npc.at] || `AT ${npc.at}`}</strong></span>
+      <span class="derived-pill">DB:<strong>${totalDb}</strong> (Qu ${quDb} + Shield ${npc.shieldDb || 0})</span>
+      <span class="derived-pill">Realm:<strong>${escapeHtml(npc.realm)}</strong></span>
+      <span class="derived-pill">Init Mod:<strong>${fmtMod(rmuStatBonus(npc.stats.Qu))}</strong></span>
+    `;
+
+    $("hpCurrent").value = npc.hp;
+    $("hpMax").value = npc.hpMax;
+    $("hpBar").style.width = `${clamp((npc.hp / Math.max(1, npc.hpMax)) * 100, 0, 100)}%`;
+
+    $("ppCurrent").value = npc.pp;
+    $("ppMax").value = npc.ppMax;
+    $("ppBar").style.width = `${npc.ppMax > 0 ? clamp((npc.pp / npc.ppMax) * 100, 0, 100) : 0}%`;
+
+    $("bleedVal").value = npc.bleed || 0;
+    $("stunVal").value = npc.stun || 0;
+    $("penaltyVal").value = npc.penalty || 0;
+  }
+
+  function renderStatsAndRRs() {
+    const npc = state.npc;
+    const grid = $("statGrid");
+    grid.replaceChildren();
+    ["Ag", "Co", "Em", "In", "Me", "Pr", "Qu", "Re", "SD", "St"].forEach((k) => {
+      const card = document.createElement("div");
+      card.className = "stat-card";
+      const nm = document.createElement("div");
+      nm.className = "stat-name"; nm.textContent = k;
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "1"; inp.max = "105";
+      inp.className = "input stat-input"; inp.value = npc.stats[k];
+      inp.addEventListener("change", () => {
+        npc.stats[k] = clamp(parseInt(inp.value, 10) || 50, 1, 105);
+        renderDerivedAndVitals(); renderStatsAndRRs();
+      });
+      const bon = document.createElement("div");
+      bon.className = "stat-bonus"; bon.textContent = fmtMod(rmuStatBonus(npc.stats[k]));
+      card.append(nm, inp, bon);
+      grid.appendChild(card);
+    });
+
+    const rrGrid = $("rrGrid");
+    rrGrid.replaceChildren();
+    Object.keys(npc.rrs).forEach((k) => {
+      const val = npc.rrs[k];
+      const card = document.createElement("div");
+      card.className = "rr-card";
+      card.title = `Roll ${k} Resistance Roll`;
+      card.innerHTML = `<div class="rr-lbl">${k} RR</div><div class="rr-val">${fmtMod(val)}</div>`;
+      card.addEventListener("click", () => rollOpenEndedD100(`${k} Resistance Roll`, val, 0));
+      rrGrid.appendChild(card);
+    });
+  }
+
+  function renderWeapons() {
+    const npc = state.npc;
+    const tbody = $("weaponsBody");
+    tbody.replaceChildren();
+    if (!npc.weapons.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-hint">No weapons equipped.</td></tr>';
+      return;
+    }
+
+    npc.weapons.forEach((w, idx) => {
+      const fumMax = parseInt(String(w.fumble || "01-03").split("-")[1], 10) || 3;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(w.name)}</strong></td>
+        <td><strong style="color:var(--gold);">+${w.ob}</strong></td>
+        <td style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(w.table)}</td>
+        <td style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(w.fumble)}</td>
+      `;
+      const tdAct = document.createElement("td");
+      tdAct.className = "no-print"; tdAct.style.textAlign = "right";
+
+      const atkBtn = document.createElement("button");
+      atkBtn.type = "button"; atkBtn.className = "btn btn-xs btn-primary"; atkBtn.textContent = "⚔ Attack";
+      atkBtn.addEventListener("click", () => rollOpenEndedD100(`${w.name} Attack`, w.ob, fumMax));
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn btn-xs btn-danger"; delBtn.style.marginLeft = "4px"; delBtn.textContent = "✕";
+      delBtn.addEventListener("click", () => { npc.weapons.splice(idx, 1); renderWeapons(); });
+
+      tdAct.append(atkBtn, delBtn);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSkillsAndSpells() {
+    const npc = state.npc;
+    const grid = $("skillsGrid");
+    grid.replaceChildren();
+    Object.keys(npc.skills).forEach((sk) => {
+      const row = document.createElement("div");
+      row.className = "skill-row";
+      row.innerHTML = `<span class="skill-name">${escapeHtml(sk)}</span>`;
+
+      const right = document.createElement("div");
+      right.className = "skill-right";
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "-50"; inp.max = "250";
+      inp.className = "input skill-val"; inp.value = npc.skills[sk];
+      inp.addEventListener("change", () => { npc.skills[sk] = clamp(parseInt(inp.value, 10) || 0, -50, 250); });
+
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-xs no-print"; btn.textContent = "🎲";
+      btn.addEventListener("click", () => rollOpenEndedD100(sk, npc.skills[sk], 0));
+
+      right.append(inp, btn);
+      row.appendChild(right);
+      grid.appendChild(row);
+    });
+
+    $("realmInfo").innerHTML = `<strong>Active Realm:</strong> ${escapeHtml(npc.realm)} • <strong>Power Points:</strong> ${npc.pp}/${npc.ppMax}`;
+    const spList = $("spellsList");
+    spList.replaceChildren();
+    if (!npc.spells || !npc.spells.length) {
+      spList.innerHTML = '<p class="empty-hint">Non-spellcaster (Arms realm).</p>';
+    } else {
+      npc.spells.forEach((s) => {
+        const chip = document.createElement("span");
+        chip.className = "spell-chip";
+        chip.textContent = s;
+        spList.appendChild(chip);
+      });
+    }
+  }
+
+  function renderRoster() {
+    const q = ($("rosterSearch").value || "").trim().toLowerCase();
+    const list = $("rosterList");
+    list.replaceChildren();
+    $("rosterCount").textContent = String(state.roster.length);
+
+    const filtered = state.roster.filter((item) => !q || `${item.name} ${item.profession} ${item.race} ${item.level}`.toLowerCase().includes(q));
+    if (!filtered.length) {
+      list.innerHTML = `<p class="empty-hint">${state.roster.length ? "No matching NPCs." : "No saved NPCs yet."}</p>`;
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "roster-item" + (state.npc && state.npc.id === item.id ? " active" : "");
+      const meta = document.createElement("div");
+      meta.className = "roster-meta";
+      const profName = (PROFESSIONS.find((p) => p.id === item.profession) || {}).name || item.profession;
+      meta.innerHTML = `<div class="roster-name">${escapeHtml(item.name)}</div><div class="roster-sub">Lvl ${item.level} ${escapeHtml(profName)} • Hits ${item.hp}/${item.hpMax}</div>`;
+      row.addEventListener("click", () => { state.npc = JSON.parse(JSON.stringify(item)); renderSheet(); renderRoster(); });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-xs btn-danger"; del.textContent = "✕";
+      del.addEventListener("click", (e) => { e.stopPropagation(); state.roster = state.roster.filter((x) => x.id !== item.id); saveRoster(); renderRoster(); });
+      row.append(meta, del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderSheet() {
+    const npc = state.npc;
+    $("npcName").value = npc.name || "";
+    $("npcRace").value = npc.race || "common_man";
+    $("npcProf").value = npc.profession || "fighter";
+    $("npcLevel").value = npc.level || 1;
+    $("npcAppearance").value = npc.appearance || "";
+    $("npcLoot").value = npc.loot || "";
+    $("npcNotes").value = npc.notes || "";
+
+    renderDerivedAndVitals();
+    renderStatsAndRRs();
+    renderWeapons();
+    renderSkillsAndSpells();
+  }
+
+  function bindEvents() {
+    $("quickRollNpcBtn").addEventListener("click", () => { state.npc = generateNpc({ level: $("genLevel").value }); renderSheet(); renderRoster(); });
+    $("generateCustomBtn").addEventListener("click", () => {
+      state.npc = generateNpc({ race: $("genRace").value, prof: $("genProf").value, level: $("genLevel").value });
+      renderSheet(); renderRoster();
+    });
+    $("saveNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      const idx = state.roster.findIndex((x) => x.id === copy.id);
+      if (idx >= 0) state.roster[idx] = copy; else state.roster.unshift(copy);
+      saveRoster(); renderRoster();
+      $("rollResult").innerHTML = `Saved <strong>${escapeHtml(copy.name)}</strong> to local RMU roster.`;
+    });
+    $("duplicateNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      copy.id = "rmu_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      copy.name = `${copy.name} #2`;
+      copy.hp = copy.hpMax; copy.pp = copy.ppMax; copy.bleed = 0; copy.stun = 0; copy.penalty = 0;
+      state.npc = copy; state.roster.unshift(JSON.parse(JSON.stringify(copy)));
+      saveRoster(); renderSheet(); renderRoster();
+    });
+    $("printBtn").addEventListener("click", () => window.print());
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.npc, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${(state.npc.name || "rmu_npc").replace(/[^a-z0-9_-]/gi, "_")}.json`;
+      a.click(); URL.revokeObjectURL(url);
+    });
+    $("importJsonBtn").addEventListener("click", () => $("importFileInput").click());
+    $("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || !parsed.stats) throw new Error("Invalid");
+          state.npc = parsed; renderSheet();
+        } catch { $("rollResult").innerHTML = '<span class="badge-fumble">Invalid JSON file.</span>'; }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+
+    $("npcName").addEventListener("input", (e) => { state.npc.name = e.target.value; });
+    $("npcRace").addEventListener("change", (e) => { state.npc.race = e.target.value; });
+    $("npcProf").addEventListener("change", (e) => { state.npc.profession = e.target.value; });
+    $("npcLevel").addEventListener("change", (e) => { state.npc.level = clamp(parseInt(e.target.value, 10) || 1, 1, 30); });
+    $("npcAppearance").addEventListener("input", (e) => { state.npc.appearance = e.target.value; });
+    $("npcLoot").addEventListener("input", (e) => { state.npc.loot = e.target.value; });
+    $("npcNotes").addEventListener("input", (e) => { state.npc.notes = e.target.value; });
+
+    $("hpCurrent").addEventListener("change", (e) => { state.npc.hp = clamp(parseInt(e.target.value, 10) || 0, -50, 999); renderDerivedAndVitals(); });
+    $("hpMax").addEventListener("change", (e) => { state.npc.hpMax = clamp(parseInt(e.target.value, 10) || 1, 1, 999); renderDerivedAndVitals(); });
+    $("ppCurrent").addEventListener("change", (e) => { state.npc.pp = clamp(parseInt(e.target.value, 10) || 0, 0, 999); renderDerivedAndVitals(); renderSkillsAndSpells(); });
+    $("ppMax").addEventListener("change", (e) => { state.npc.ppMax = clamp(parseInt(e.target.value, 10) || 0, 0, 999); renderDerivedAndVitals(); renderSkillsAndSpells(); });
+
+    $("bleedVal").addEventListener("change", (e) => { state.npc.bleed = clamp(parseInt(e.target.value, 10) || 0, 0, 50); });
+    $("stunVal").addEventListener("change", (e) => { state.npc.stun = clamp(parseInt(e.target.value, 10) || 0, 0, 50); });
+    $("penaltyVal").addEventListener("change", (e) => { state.npc.penalty = clamp(parseInt(e.target.value, 10) || 0, -150, 0); });
+
+    $("tickRoundBtn").addEventListener("click", () => {
+      const npc = state.npc;
+      if (npc.bleed > 0) npc.hp -= npc.bleed;
+      if (npc.stun > 0) npc.stun -= 1;
+      renderDerivedAndVitals();
+      $("rollResult").innerHTML = `<strong>Next Round</strong>: Applied ${npc.bleed} bleed damage; Stun remaining: ${npc.stun} rd(s).`;
+    });
+
+    document.querySelectorAll("[data-hp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.hp;
+        state.npc.hp = d === "full" ? state.npc.hpMax : clamp(state.npc.hp + parseInt(d, 10), -50, state.npc.hpMax);
+        renderDerivedAndVitals();
+      });
+    });
+    document.querySelectorAll("[data-pp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.pp;
+        state.npc.pp = d === "full" ? state.npc.ppMax : clamp(state.npc.pp + parseInt(d, 10), 0, state.npc.ppMax);
+        renderDerivedAndVitals(); renderSkillsAndSpells();
+      });
+    });
+
+    $("rollInitBtn").addEventListener("click", () => {
+      const r1 = rand(1, 10), r2 = rand(1, 10);
+      const q = rmuStatBonus(state.npc.stats.Qu);
+      $("rollResult").innerHTML = `<strong>Initiative (2d10 + Qu)</strong>: [${r1}, ${r2}] ${fmtMod(q)} = <strong style="color:var(--gold);font-size:1.05rem;">${r1 + r2 + q}</strong>`;
+    });
+    $("rollFreeD100Btn").addEventListener("click", () => rollOpenEndedD100("Open-Ended d100", 0, 0));
+
+    $("addWeaponBtn").addEventListener("click", () => {
+      const w = WEAPONS_CATALOG.find((x) => x.id === $("addWeaponSelect").value);
+      if (w) { state.npc.weapons.push({ ...w, ob: 25 + state.npc.level * 7 }); renderWeapons(); }
+    });
+    $("rosterSearch").addEventListener("input", renderRoster);
+  }
+
+  loadRoster();
+  initSelects();
+  state.npc = state.roster.length ? JSON.parse(JSON.stringify(state.roster[0])) : generateNpc({ race: "common_man", prof: "fighter", level: 3 });
+  renderSheet();
+  renderRoster();
+  bindEvents();
+})();
+</script>
+
+<!-- RPG_HUB_WELCOME_START -->
+<style>
+#welcomeOverlay.hub-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(7, 9, 14, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#welcomeOverlay.hub-welcome-overlay.hidden { display: none !important; }
+.hub-w-card {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #131722;
+  color: #eef2f8;
+  border: 1px solid #2a344d;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+.hub-w-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, #6366f1, #eab308);
+}
+.hub-w-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.hub-w-sub {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: #9aa8c4;
+}
+.hub-w-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.hub-w-tab {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.hub-w-tab strong {
+  color: #eab308;
+}
+.hub-w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #eab308);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.hub-w-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+@media print {
+  #welcomeOverlay.hub-welcome-overlay { display: none !important; }
+}
+</style>
+<div id="welcomeOverlay" class="hub-welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="hubWelcomeTitle">
+  <div class="hub-w-card">
+    <h1 id="hubWelcomeTitle" class="hub-w-title">⚔ Rolemaster Unified NPC Studio</h1>
+    <p class="hub-w-sub">RMU Gamemaster NPC Generator & Combat Tracker — v1.0.1</p>
+    <div class="hub-w-tabs">
+      <div class="hub-w-tab"><strong>⚔ Levels 1–20 & 10 Archetypes</strong> — Generate RMU NPCs across 7 Races and 7 Professions (Arms, Essence, Channeling, Mentalism) with all 10 Stats.</div>
+      <div class="hub-w-tab"><strong>🎲 Open-Ended d100 Roller</strong> — Authentic high (96–100) and low (01–05) exploding d100 rolls, weapon Fumble detection, and 2d10 + Qu Initiative.</div>
+      <div class="hub-w-tab"><strong>🩸 Bleeding, Stun & Action Penalty</strong> — Track Hits, Power Points, Bleeding/Rd, Stun Rounds, and click Next Rd to tick bleed and stun automatically.</div>
+      <div class="hub-w-tab"><strong>💾 Resistance Rolls, Roster & Print</strong> — Click any RR to roll, save NPCs locally, duplicate foes, print stat sheets, and export/import JSON.</div>
+    </div>
+    <button type="button" id="welcomeStartBtn" class="hub-w-btn">&#9654; Get Started</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov = document.getElementById('welcomeOverlay');
+  if (!ov) return;
+  function closeOv(){ ov.style.display = 'none'; ov.classList.add('hidden'); }
+  var btn = document.getElementById('welcomeStartBtn');
+  if (btn) btn.addEventListener('click', closeOv);
+  ov.addEventListener('click', function(e){ if (e.target === ov) closeOv(); });
+  document.addEventListener('keydown', function onEsc(e){
+    if (e.key === 'Escape' && !ov.classList.contains('hidden')) {
+      closeOv();
+      document.removeEventListener('keydown', onEsc);
+    }
+  });
+})();
+</script>
+<!-- RPG_HUB_WELCOME_END -->
+</body>
+</html>

@@ -79,8 +79,19 @@ html, body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(234, 179, 8, 0.09), transparent 65%);
+    linear-gradient(180deg, rgba(11, 14, 20, 0.52) 0%, rgba(11, 14, 20, 0.78) 55%, rgba(11, 14, 20, 0.92) 100%),
+    url("assets/hub-bg.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}
+
+[data-theme="light"] .hub-view {
+  background-image:
+    linear-gradient(180deg, rgba(244, 242, 236, 0.84) 0%, rgba(244, 242, 236, 0.92) 60%, rgba(244, 242, 236, 0.97) 100%),
+    url("assets/hub-bg.jpg");
 }
 
 .hub-header {
@@ -111,15 +122,23 @@ html, body {
 }
 
 .brand-emblem {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: var(--accent-gold-soft);
-  color: var(--accent-gold);
-  border: 1px solid color-mix(in srgb, var(--accent-gold) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, transparent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   flex-shrink: 0;
+}
+
+.brand-emblem-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-title {
@@ -321,6 +340,80 @@ html, body {
   color: var(--text-dim);
 }
 
+/* ==================== HUB SECTIONS ==================== */
+
+.hub-section {
+  margin-bottom: 36px;
+}
+
+.hub-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.hub-section-gm {
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.hub-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.hub-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hub-section-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  background: var(--accent-gold-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 35%, transparent);
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.hub-section-badge-gm {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
+.hub-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+}
+
+.hub-section-sub {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.section-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
 /* ==================== APP CARDS GRID ==================== */
 
 .app-grid {
@@ -333,7 +426,9 @@ html, body {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--bg-card);
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;

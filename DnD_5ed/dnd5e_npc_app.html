@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D&amp;D 5e — NPC Studio &amp; Stat Block Generator</title>
+<style>
+:root {
+  --bg: #110d0d;
+  --bg-panel: #1a1414;
+  --bg-card: #221919;
+  --bg-input: #140f0f;
+  --border: #3a2828;
+  --border-strong: #573a3a;
+  --text: #f5eee6;
+  --text-muted: #b8a496;
+  --text-dim: #7f6c61;
+  --crimson: #c53030;
+  --crimson-bright: #ef4444;
+  --crimson-soft: rgba(197, 48, 48, 0.18);
+  --gold: #d4a853;
+  --gold-soft: rgba(212, 168, 83, 0.16);
+  --emerald: #22c55e;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.45;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(17, 13, 13, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--crimson-soft);
+  border: 1px solid rgba(197, 48, 48, 0.5);
+  color: var(--gold); font-size: 1.2rem;
+}
+.brand h1 { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.15; }
+.brand span { font-size: 0.76rem; color: var(--text-muted); }
+
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+}
+.btn:hover { background: #2d2020; border-color: var(--border-strong); }
+.btn-primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); background: var(--crimson); }
+.btn-gold { background: var(--gold-soft); border-color: rgba(212, 168, 83, 0.45); color: #f3ce7a; }
+.btn-gold:hover { background: rgba(212, 168, 83, 0.24); }
+.btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+.btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+.btn-xs { padding: 2px 7px; font-size: 0.72rem; }
+
+.layout {
+  max-width: 1420px; margin: 0 auto; padding: 18px 20px 40px;
+  display: grid; grid-template-columns: 315px 1fr; gap: 18px; align-items: start;
+}
+
+.sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 74px; }
+
+.panel {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 15px;
+}
+
+.panel-title {
+  margin: 0 0 12px; font-family: var(--font-serif); font-size: 0.98rem; color: var(--gold);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field label {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text-muted);
+}
+
+.input, .select, .textarea {
+  width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-input);
+  color: var(--text); font-size: 0.85rem;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--gold); }
+.textarea { resize: vertical; min-height: 68px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.preset-btn {
+  padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-muted); font-size: 0.75rem;
+  font-weight: 600; text-align: left; cursor: pointer; transition: all 0.14s ease;
+}
+.preset-btn:hover { color: var(--text); border-color: var(--gold); background: var(--gold-soft); }
+
+.roster-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.roster-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer;
+}
+.roster-item:hover { border-color: var(--border-strong); }
+.roster-item.active { border-color: var(--gold); background: var(--gold-soft); }
+.roster-meta { min-width: 0; }
+.roster-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roster-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sheet { display: flex; flex-direction: column; gap: 16px; }
+
+.dice-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: var(--radius); background: #171111; border: 1px solid var(--border-strong);
+}
+
+.roll-mode-group { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.mode-btn {
+  padding: 5px 10px; border: none; background: var(--bg-input); color: var(--text-muted);
+  font-size: 0.75rem; font-weight: 700; cursor: pointer;
+}
+.mode-btn.active { background: var(--gold); color: #1b1204; }
+.mode-btn.active.mode-dis { background: var(--crimson); color: #fff; }
+
+.roll-result { font-size: 0.86rem; font-weight: 600; flex: 1; min-width: 220px; }
+.badge-crit { display: inline-block; padding: 2px 7px; border-radius: 6px; background: var(--gold); color: #1c1203; font-weight: 800; font-size: 0.75rem; margin-left: 6px; }
+.badge-fumble { display: inline-block; padding: 2px 7px; border-radius: 6px; background: var(--crimson-bright); color: #fff; font-weight: 800; font-size: 0.75rem; margin-left: 6px; }
+
+.sheet-banner {
+  background: linear-gradient(135deg, #241414 0%, #1d1515 65%, #231a13 100%);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.sheet-banner::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--crimson-bright), var(--gold));
+}
+
+.identity-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.name-input { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; padding: 6px 10px; }
+
+.derived-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.derived-pill {
+  padding: 5px 11px; border-radius: 8px; background: rgba(17, 13, 13, 0.72);
+  border: 1px solid var(--border); font-size: 0.79rem;
+}
+.derived-pill strong { color: var(--gold); margin-left: 4px; }
+
+.vitals-grid { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr; gap: 14px; }
+.vital-box {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+}
+.vital-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.vital-label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.vital-nums { display: flex; align-items: center; gap: 5px; font-weight: 800; }
+.vital-num-input { width: 58px; text-align: center; font-weight: 800; font-size: 1rem; padding: 4px 6px; }
+
+.bar-track { height: 8px; border-radius: 999px; background: var(--bg-input); overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border); }
+.bar-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #22c55e); transition: width 0.2s ease; }
+.vital-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.conditions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cond-chip {
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-input); color: var(--text-muted); font-size: 0.72rem; font-weight: 600; cursor: pointer;
+}
+.cond-chip.active { background: var(--crimson-soft); border-color: var(--crimson-bright); color: #fecaca; }
+
+.attr-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.attr-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 8px; text-align: center;
+}
+.attr-card:hover { border-color: var(--gold); }
+.attr-name { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; }
+.attr-input { width: 56px; text-align: center; font-size: 1.15rem; font-weight: 800; padding: 4px; }
+.attr-mod { font-size: 0.95rem; font-weight: 800; color: var(--text); margin: 4px 0 6px; }
+.attr-save-row { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 6px; }
+.attr-btns { display: flex; gap: 4px; justify-content: center; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.data-table th {
+  text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 7px 8px; border-bottom: 1px solid rgba(58, 40, 40, 0.55); vertical-align: middle; }
+
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
+.skill-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 10px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border);
+}
+.skill-row.prof { border-color: rgba(212, 168, 83, 0.5); }
+.skill-name { font-size: 0.82rem; font-weight: 600; }
+.skill-attr { font-size: 0.68rem; color: var(--text-dim); margin-left: 4px; }
+.skill-right { display: flex; align-items: center; gap: 6px; }
+.skill-bonus { font-weight: 800; font-size: 0.85rem; color: var(--gold); min-width: 28px; text-align: right; }
+
+.ability-list { display: flex; flex-direction: column; gap: 8px; }
+.ability-card { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border); }
+.ability-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.ability-name { font-weight: 700; font-size: 0.88rem; }
+.ability-desc { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+
+.slot-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.slot-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+  border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border); font-size: 0.76rem;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.empty-hint { font-size: 0.8rem; color: var(--text-dim); font-style: italic; margin: 4px 0; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .vitals-grid { grid-template-columns: 1fr; }
+  .identity-row { grid-template-columns: 1fr 1fr; }
+  .attr-grid { grid-template-columns: repeat(3, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .app-header, .sidebar, .dice-bar, .no-print, .vital-controls, .btn { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .panel, .sheet-banner, .vital-box, .attr-card, .skill-row, .ability-card {
+    background: #fff !important; color: #111 !important; border-color: #b91c1c !important;
+  }
+  .input, .select, .textarea { border: none !important; background: transparent !important; color: #111 !important; padding: 0 !important; }
+  .panel-title, .attr-name, .derived-pill strong, .skill-bonus { color: #7f1d1d !important; }
+  .text-muted, .ability-desc { color: #444 !important; }
+}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🐉</div>
+      <div>
+        <h1>D&amp;D 5e NPC Studio <span style="font-size:0.75rem;opacity:0.75;">v1.0.1</span></h1>
+        <span>5th Edition — Gamemaster NPC Generator, Stat Block &amp; Combat Tracker</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="quickRollNpcBtn" type="button" class="btn btn-primary">🎲 Random NPC</button>
+      <button id="saveNpcBtn" type="button" class="btn btn-gold">💾 Save to Roster</button>
+      <button id="duplicateNpcBtn" type="button" class="btn">📋 Duplicate</button>
+      <button id="printBtn" type="button" class="btn">🖨 Print</button>
+      <button id="exportJsonBtn" type="button" class="btn">⬇ Export</button>
+      <button id="importJsonBtn" type="button" class="btn">⬆ Import</button>
+      <input id="importFileInput" type="file" accept=".json" style="display:none">
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2 class="panel-title">5e NPC Generator</h2>
+
+        <div class="field">
+          <label>Quick Archetypes</label>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="genRace">Race / Kind</label>
+            <select id="genRace" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="genRole">Archetype</label>
+            <select id="genRole" class="select"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="genCr">Challenge Rating</label>
+            <select id="genCr" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="genAlign">Alignment</label>
+            <select id="genAlign" class="select">
+              <option value="any">Any Alignment</option>
+              <option value="Lawful Good">Lawful Good</option>
+              <option value="Neutral Good">Neutral Good</option>
+              <option value="Chaotic Good">Chaotic Good</option>
+              <option value="Lawful Neutral">Lawful Neutral</option>
+              <option value="True Neutral">True Neutral</option>
+              <option value="Chaotic Neutral">Chaotic Neutral</option>
+              <option value="Lawful Evil">Lawful Evil</option>
+              <option value="Neutral Evil">Neutral Evil</option>
+              <option value="Chaotic Evil">Chaotic Evil</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="generateCustomBtn" type="button" class="btn btn-primary" style="width:100%;">
+          🎲 Generate Custom NPC
+        </button>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Saved Roster</span>
+          <span id="rosterCount" style="font-size:0.74rem;color:var(--text-muted);font-family:var(--font-sans);">0</span>
+        </h2>
+        <div class="field">
+          <input id="rosterSearch" type="search" class="input" placeholder="Filter saved NPCs...">
+        </div>
+        <div id="rosterList" class="roster-list"></div>
+      </section>
+    </aside>
+
+    <main class="sheet">
+      <!-- Dice Roller Bar -->
+      <section class="dice-bar" aria-label="5e Dice Roller">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Roll Mode:</span>
+          <div class="roll-mode-group" role="group" aria-label="Advantage or Disadvantage">
+            <button type="button" class="mode-btn" data-mode="adv">Advantage</button>
+            <button type="button" class="mode-btn active" data-mode="normal">Normal</button>
+            <button type="button" class="mode-btn mode-dis" data-mode="dis">Disadv.</button>
+          </div>
+        </div>
+        <div id="rollResult" class="roll-result">Click any Ability, Save, Skill, Initiative, or Attack to roll d20.</div>
+        <button id="rollFreeD20Btn" type="button" class="btn btn-sm">🎲 d20</button>
+      </section>
+
+      <!-- Identity Banner -->
+      <section class="sheet-banner">
+        <div class="identity-row">
+          <div class="field" style="margin:0;">
+            <label for="npcName">NPC Name</label>
+            <input id="npcName" type="text" class="input name-input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcTitle">Role / Title</label>
+            <input id="npcTitle" type="text" class="input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcRace">Race / Kind</label>
+            <select id="npcRace" class="select"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcAlign">Alignment</label>
+            <input id="npcAlign" type="text" class="input">
+          </div>
+        </div>
+        <div id="derivedStrip" class="derived-strip"></div>
+      </section>
+
+      <!-- Vitals, AC & Initiative -->
+      <section class="vitals-grid">
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Hit Points <span id="hitDiceLabel" style="color:var(--text-dim);font-weight:500;"></span></span>
+            <div class="vital-nums">
+              <input id="hpCurrent" type="number" class="input vital-num-input" min="0" max="9999">
+              <span style="color:var(--text-dim);">/</span>
+              <input id="hpMax" type="number" class="input vital-num-input" min="1" max="9999">
+              <span style="font-size:0.72rem;color:var(--text-muted);margin-left:4px;">Temp</span>
+              <input id="hpTemp" type="number" class="input vital-num-input" style="width:48px;" min="0" max="999">
+            </div>
+          </div>
+          <div class="bar-track"><div id="hpBar" class="bar-fill" style="width:100%"></div></div>
+          <div class="vital-controls">
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-10">-10</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-5">-5</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-1">-1</button>
+            <button type="button" class="btn btn-xs" data-hp="1">+1</button>
+            <button type="button" class="btn btn-xs" data-hp="5">+5</button>
+            <button type="button" class="btn btn-xs btn-gold" data-hp="full">Full</button>
+          </div>
+        </div>
+
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Armor Class (AC)</span>
+            <input id="npcAc" type="number" class="input vital-num-input" min="5" max="30">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcArmorNote">Armor Type</label>
+            <input id="npcArmorNote" type="text" class="input" placeholder="e.g. Chain Mail, Shield">
+          </div>
+        </div>
+
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Initiative &amp; Speed</span>
+            <button id="rollInitBtn" type="button" class="btn btn-xs btn-gold no-print">🎲 Init</button>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0;">
+              <label>Init Mod</label>
+              <div id="initModDisplay" style="font-size:1.1rem;font-weight:800;color:var(--gold);padding:4px 0;">+0</div>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="npcSpeed">Speed</label>
+              <input id="npcSpeed" type="text" class="input" value="30 ft.">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ability Scores & Conditions -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Ability Scores &amp; Saving Throws</span>
+          <span style="font-size:0.74rem;color:var(--text-muted);font-family:var(--font-sans);">Check box for Save Proficiency</span>
+        </h2>
+        <div id="attrGrid" class="attr-grid"></div>
+        <div id="conditionsRow" class="conditions-row"></div>
+      </section>
+
+      <!-- Actions & Attacks -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Actions &amp; Attacks</span>
+          <div style="display:flex;gap:6px;" class="no-print">
+            <select id="addActionSelect" class="select" style="width:auto;padding:4px 8px;font-size:0.78rem;"></select>
+            <button id="addActionBtn" type="button" class="btn btn-sm">+ Add</button>
+          </div>
+        </h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Action / Weapon</th>
+              <th>To Hit</th>
+              <th>Damage</th>
+              <th>Notes / Reach</th>
+              <th class="no-print" style="text-align:right;">Roll</th>
+            </tr>
+          </thead>
+          <tbody id="actionsBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Skills -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Skills</span>
+          <button id="toggleAllSkillsBtn" type="button" class="btn btn-xs no-print">Show All 18 Skills</button>
+        </h2>
+        <div id="skillsGrid" class="skills-grid"></div>
+      </section>
+
+      <!-- Traits, Spellcasting & Roleplay -->
+      <div class="two-col">
+        <section class="panel">
+          <h2 class="panel-title">Traits &amp; Special Abilities</h2>
+          <div id="traitsList" class="ability-list"></div>
+          <div id="spellcastingSection" style="margin-top:14px;">
+            <h3 class="panel-title" style="font-size:0.9rem;margin-bottom:8px;">
+              <span>Spellcasting</span>
+              <span id="spellDcBadge" style="font-size:0.74rem;color:var(--text-muted);font-family:var(--font-sans);"></span>
+            </h3>
+            <div id="spellSlotsStrip" class="slot-strip"></div>
+            <div id="spellsList" class="ability-list"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Roleplay Hooks &amp; DM Notes</h2>
+          <div class="field">
+            <label for="npcAppearance">Appearance &amp; Mannerism</label>
+            <input id="npcAppearance" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcIdeal">Ideal / Motivation</label>
+            <input id="npcIdeal" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcFlaw">Flaw / Secret</label>
+            <input id="npcFlaw" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcLoot">Equipment &amp; Treasure</label>
+            <input id="npcLoot" type="text" class="input">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="npcNotes">DM Encounter Notes</label>
+            <textarea id="npcNotes" class="textarea" placeholder="Tactics, lair details, faction ties, dialogue..."></textarea>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "dnd5e_npc_roster_v1";
+
+  const CR_TABLE = [
+    { cr: "0",   xp: 10,   pb: 2, hd: 1, ac: 10, baseStat: 10, multi: 1, spellLv: 0 },
+    { cr: "1/8", xp: 25,   pb: 2, hd: 2, ac: 12, baseStat: 11, multi: 1, spellLv: 0 },
+    { cr: "1/4", xp: 50,   pb: 2, hd: 3, ac: 13, baseStat: 12, multi: 1, spellLv: 1 },
+    { cr: "1/2", xp: 100,  pb: 2, hd: 5, ac: 13, baseStat: 12, multi: 1, spellLv: 1 },
+    { cr: "1",   xp: 200,  pb: 2, hd: 6, ac: 14, baseStat: 13, multi: 1, spellLv: 2 },
+    { cr: "2",   xp: 450,  pb: 2, hd: 8, ac: 15, baseStat: 14, multi: 2, spellLv: 3 },
+    { cr: "3",   xp: 700,  pb: 2, hd: 10, ac: 16, baseStat: 15, multi: 2, spellLv: 4 },
+    { cr: "4",   xp: 1100, pb: 2, hd: 12, ac: 16, baseStat: 15, multi: 2, spellLv: 5 },
+    { cr: "5",   xp: 1800, pb: 3, hd: 14, ac: 17, baseStat: 16, multi: 2, spellLv: 6 },
+    { cr: "6",   xp: 2300, pb: 3, hd: 16, ac: 17, baseStat: 16, multi: 2, spellLv: 7 },
+    { cr: "8",   xp: 3900, pb: 3, hd: 19, ac: 18, baseStat: 17, multi: 3, spellLv: 9 },
+    { cr: "10",  xp: 5900, pb: 4, hd: 22, ac: 18, baseStat: 18, multi: 3, spellLv: 11 },
+    { cr: "12",  xp: 8400, pb: 4, hd: 25, ac: 19, baseStat: 19, multi: 3, spellLv: 13 }
+  ];
+
+  const RACES = [
+    { id: "human", name: "Human", size: "Medium", speed: "30 ft.", senses: "Normal", trait: { name: "Versatile", desc: "Adaptable in tactics and social situations." }, names: ["Alden", "Bram", "Clara", "Dorian", "Elena", "Garrick", "Isolde", "Marcus", "Sera", "Vance"] },
+    { id: "elf", name: "Elf", size: "Medium", speed: "30 ft.", senses: "Darkvision 60 ft.", trait: { name: "Fey Ancestry", desc: "Advantage on saving throws against being charmed, and magic can't put them to sleep." }, names: ["Aelar", "Caelia", "Erevan", "Lia", "Quarion", "Sariel", "Theren", "Valanthe"] },
+    { id: "dwarf", name: "Dwarf", size: "Medium", speed: "25 ft.", senses: "Darkvision 60 ft.", trait: { name: "Dwarven Resilience", desc: "Advantage on saves against poison, and resistance against poison damage." }, names: ["Barendd", "Dain", "Eberk", "Helja", "Kildrak", "Orsik", "Torgga", "Vistra"] },
+    { id: "halfling", name: "Halfling", size: "Small", speed: "25 ft.", senses: "Normal", trait: { name: "Brave & Nimble", desc: "Advantage on saves vs. frightened; can move through the space of larger creatures." }, names: ["Alton", "Bree", "Cade", "Lavinia", "Milo", "Rosie", "Wellby"] },
+    { id: "tiefling", name: "Tiefling", size: "Medium", speed: "30 ft.", senses: "Darkvision 60 ft.", trait: { name: "Hellish Resistance", desc: "Resistance to fire damage." }, names: ["Akmenos", "Damakos", "Kallista", "Mordai", "Orianna", "Rieta", "Therai"] },
+    { id: "dragonborn", name: "Dragonborn", size: "Medium", speed: "30 ft.", senses: "Normal", trait: { name: "Breath Weapon (1/Rest)", desc: "15 ft. cone or 30 ft. line: 2d6 elemental damage (DC 12 DEX/CON save for half)." }, names: ["Arjhan", "Balasar", "Donaar", "Kava", "Medrash", "Sora", "Torinn"] },
+    { id: "halforc", name: "Half-Orc", size: "Medium", speed: "30 ft.", senses: "Darkvision 60 ft.", trait: { name: "Relentless Endurance (1/Day)", desc: "When reduced to 0 HP but not killed outright, drops to 1 HP instead." }, names: ["Dench", "Feng", "Gell", "Krusk", "Shautha", "Thokk", "Vola"] },
+    { id: "goblin", name: "Goblin", size: "Small", speed: "30 ft.", senses: "Darkvision 60 ft.", trait: { name: "Nimble Escape", desc: "Can take the Disengage or Hide action as a bonus action on each of its turns." }, names: ["Bree-Yark", "Droop", "Grik", "Nibs", "Splug", "Skrix", "Vex"] },
+    { id: "orc", name: "Orc", size: "Medium", speed: "30 ft.", senses: "Darkvision 60 ft.", trait: { name: "Aggressive", desc: "As a bonus action, can move up to its speed toward a hostile creature it can see." }, names: ["Baggi", "Grom", "Karg", "Mhurren", "Ront", "Urzul", "Yarg"] },
+    { id: "kobold", name: "Kobold", size: "Small", speed: "30 ft.", senses: "Darkvision 60 ft.", trait: { name: "Pack Tactics", desc: "Advantage on attack rolls if at least one non-incapacitated ally is within 5 ft. of the target." }, names: ["Deekin", "Kip", "Meepo", "Rik", "Sniv", "Tark", "Zix"] }
+  ];
+
+  const ROLES = [
+    { id: "commoner", name: "Commoner", primary: ["CON", "WIS"], saves: [], skills: ["perception", "insight"], weapons: ["club"], armor: "None", hdDie: 8, traits: [] },
+    { id: "guard", name: "Warrior / Guard", primary: ["STR", "CON"], saves: ["STR", "CON"], skills: ["athletics", "perception", "intimidation"], weapons: ["longsword", "spear", "heavy_crossbow"], armor: "Chain Mail + Shield", hdDie: 8, traits: [{ name: "Martial Discipline", desc: "Advantage on saves against being frightened while within 5 ft. of an ally." }] },
+    { id: "rogue", name: "Rogue / Assassin", primary: ["DEX", "INT"], saves: ["DEX", "INT"], skills: ["stealth", "perception", "sleight_of_hand", "deception", "acrobatics"], weapons: ["shortsword", "dagger", "shortbow"], armor: "Studded Leather", hdDie: 8, traits: [{ name: "Sneak Attack (1/Turn)", desc: "Deals extra 2d6 damage when attacking with Advantage or when an ally is within 5 ft. of the target." }, { name: "Cunning Action", desc: "Can Dash, Disengage, or Hide as a bonus action." }] },
+    { id: "mage", name: "Mage / Wizard", primary: ["INT", "WIS"], saves: ["INT", "WIS"], skills: ["arcana", "history", "investigation", "perception"], weapons: ["quarterstaff", "fire_bolt"], armor: "Mage Armor", hdDie: 6, caster: "INT", traits: [{ name: "Arcane Focus", desc: "Maintains concentration well and commands arcane spells." }] },
+    { id: "cleric", name: "Cleric / Cultist", primary: ["WIS", "CON"], saves: ["WIS", "CHA"], skills: ["religion", "insight", "medicine", "persuasion"], weapons: ["mace", "sacred_flame"], armor: "Scale Mail + Shield", hdDie: 8, caster: "WIS", traits: [{ name: "Dark Devotion / Faith", desc: "Advantage on saving throws against being charmed or frightened." }] },
+    { id: "ranger", name: "Scout / Ranger", primary: ["DEX", "WIS"], saves: ["STR", "DEX"], skills: ["perception", "stealth", "survival", "nature"], weapons: ["longbow", "shortsword"], armor: "Leather Armor", hdDie: 8, traits: [{ name: "Keen Sight", desc: "Advantage on Wisdom (Perception) checks that rely on sight or hearing." }] },
+    { id: "knight", name: "Knight / Warlord", primary: ["STR", "CHA"], saves: ["CON", "WIS"], skills: ["athletics", "intimidation", "persuasion", "perception"], weapons: ["greatsword", "longsword", "heavy_crossbow"], armor: "Plate Armor", hdDie: 10, traits: [{ name: "Leadership (Recharges on Short Rest)", desc: "For 1 minute, can utter a command adding 1d4 to an ally's attack roll or saving throw within 30 ft." }] },
+    { id: "berserker", name: "Berserker / Bruiser", primary: ["STR", "CON"], saves: ["STR", "CON"], skills: ["athletics", "intimidation", "survival"], weapons: ["greataxe", "javelin"], armor: "Hide Armor", hdDie: 12, traits: [{ name: "Reckless Attack", desc: "At start of turn, can gain Advantage on melee weapon attacks this turn, but attacks against it also have Advantage." }] },
+    { id: "bard", name: "Spy / Noble / Bard", primary: ["CHA", "DEX"], saves: ["DEX", "CHA"], skills: ["persuasion", "deception", "performance", "insight", "stealth"], weapons: ["rapier", "dagger"], armor: "Fine Clothes / Studded", hdDie: 8, caster: "CHA", traits: [{ name: "Silver Tongue", desc: "Can deflect suspicion and rally allies with sharp wit." }] }
+  ];
+
+  const ACTIONS_CATALOG = [
+    { id: "longsword", name: "Longsword", attr: "STR", dice: "1d8", dmgType: "slashing", notes: "Melee, reach 5 ft. (1d10 versatile)" },
+    { id: "greatsword", name: "Greatsword", attr: "STR", dice: "2d6", dmgType: "slashing", notes: "Melee, reach 5 ft., heavy" },
+    { id: "greataxe", name: "Greataxe", attr: "STR", dice: "1d12", dmgType: "slashing", notes: "Melee, reach 5 ft., heavy" },
+    { id: "shortsword", name: "Shortsword", attr: "DEX", dice: "1d6", dmgType: "piercing", notes: "Melee, reach 5 ft., finesse" },
+    { id: "rapier", name: "Rapier", attr: "DEX", dice: "1d8", dmgType: "piercing", notes: "Melee, reach 5 ft., finesse" },
+    { id: "dagger", name: "Dagger", attr: "DEX", dice: "1d4", dmgType: "piercing", notes: "Melee or Ranged 20/60 ft., finesse" },
+    { id: "mace", name: "Mace", attr: "STR", dice: "1d6", dmgType: "bludgeoning", notes: "Melee, reach 5 ft." },
+    { id: "spear", name: "Spear", attr: "STR", dice: "1d6", dmgType: "piercing", notes: "Melee or Thrown 20/60 ft." },
+    { id: "javelin", name: "Javelin", attr: "STR", dice: "1d6", dmgType: "piercing", notes: "Melee or Thrown 30/120 ft." },
+    { id: "quarterstaff", name: "Quarterstaff", attr: "STR", dice: "1d6", dmgType: "bludgeoning", notes: "Melee, reach 5 ft." },
+    { id: "club", name: "Club", attr: "STR", dice: "1d4", dmgType: "bludgeoning", notes: "Melee, reach 5 ft." },
+    { id: "shortbow", name: "Shortbow", attr: "DEX", dice: "1d6", dmgType: "piercing", notes: "Ranged 80/320 ft." },
+    { id: "longbow", name: "Longbow", attr: "DEX", dice: "1d8", dmgType: "piercing", notes: "Ranged 150/600 ft." },
+    { id: "heavy_crossbow", name: "Heavy Crossbow", attr: "DEX", dice: "1d10", dmgType: "piercing", notes: "Ranged 100/400 ft." },
+    { id: "fire_bolt", name: "Fire Bolt (Cantrip)", attr: "INT", dice: "2d10", dmgType: "fire", noModDmg: true, notes: "Ranged Spell Attack, 120 ft." },
+    { id: "sacred_flame", name: "Sacred Flame (Cantrip)", attr: "WIS", dice: "2d8", dmgType: "radiant", noModDmg: true, notes: "60 ft., DEX Save or take damage" }
+  ];
+
+  const SKILLS_LIST = [
+    { id: "acrobatics", name: "Acrobatics", attr: "DEX" },
+    { id: "animal_handling", name: "Animal Handling", attr: "WIS" },
+    { id: "arcana", name: "Arcana", attr: "INT" },
+    { id: "athletics", name: "Athletics", attr: "STR" },
+    { id: "deception", name: "Deception", attr: "CHA" },
+    { id: "history", name: "History", attr: "INT" },
+    { id: "insight", name: "Insight", attr: "WIS" },
+    { id: "intimidation", name: "Intimidation", attr: "CHA" },
+    { id: "investigation", name: "Investigation", attr: "INT" },
+    { id: "medicine", name: "Medicine", attr: "WIS" },
+    { id: "nature", name: "Nature", attr: "INT" },
+    { id: "perception", name: "Perception", attr: "WIS" },
+    { id: "performance", name: "Performance", attr: "CHA" },
+    { id: "persuasion", name: "Persuasion", attr: "CHA" },
+    { id: "religion", name: "Religion", attr: "INT" },
+    { id: "sleight_of_hand", name: "Sleight of Hand", attr: "DEX" },
+    { id: "stealth", name: "Stealth", attr: "DEX" },
+    { id: "survival", name: "Survival", attr: "WIS" }
+  ];
+
+  const SPELL_POOLS = {
+    INT: [
+      { level: 1, name: "Shield", desc: "Reaction: +5 AC until start of next turn." },
+      { level: 1, name: "Magic Missile", desc: "120 ft.: 3 darts, each dealing 1d4+1 force damage (auto-hit)." },
+      { level: 2, name: "Misty Step", desc: "Bonus Action: teleport 30 ft. to an unoccupied space you can see." },
+      { level: 3, name: "Fireball", desc: "150 ft., 20 ft. radius: 8d6 fire damage (DEX save half)." },
+      { level: 3, name: "Counterspell", desc: "Reaction, 60 ft.: interrupt a creature casting a spell." },
+      { level: 4, name: "Greater Invisibility", desc: "Concentration, 1 min: target becomes invisible even when attacking." }
+    ],
+    WIS: [
+      { level: 1, name: "Bless", desc: "Concentration: up to 3 allies add +1d4 to attacks and saves." },
+      { level: 1, name: "Cure Wounds", desc: "Touch: restores 1d8 + WIS mod HP." },
+      { level: 2, name: "Hold Person", desc: "60 ft., Concentration: WIS save or humanoid is Paralyzed." },
+      { level: 2, name: "Spiritual Weapon", desc: "Bonus Action, 60 ft.: floating weapon deals 1d8 + WIS mod force." },
+      { level: 3, name: "Spirit Guardians", desc: "15 ft. aura, Concentration: enemies take 3d8 radiant/necrotic (WIS half)." }
+    ],
+    CHA: [
+      { level: 1, name: "Healing Word", desc: "Bonus Action, 60 ft.: restores 1d4 + CHA mod HP." },
+      { level: 1, name: "Charm Person", desc: "30 ft.: WIS save or target is Charmed for 1 hour." },
+      { level: 2, name: "Invisibility", desc: "Concentration, 1 hr: creature becomes invisible until it attacks/casts." },
+      { level: 2, name: "Suggestion", desc: "30 ft., Concentration: WIS save or follow a reasonable course of action." },
+      { level: 3, name: "Hypnotic Pattern", desc: "120 ft., 30 ft. cube: WIS save or Charmed & Incapacitated." }
+    ]
+  };
+
+  const CONDITIONS = [
+    "Blinded", "Charmed", "Concentrating", "Frightened", "Grappled",
+    "Incapacitated", "Paralyzed", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious"
+  ];
+
+  const PRESETS = [
+    { label: "Commoner (CR 0)", race: "human", role: "commoner", cr: "0", title: "Villager" },
+    { label: "Guard (CR 1/8)", race: "human", role: "guard", cr: "1/8", title: "Town Guard" },
+    { label: "Goblin (CR 1/4)", race: "goblin", role: "rogue", cr: "1/4", title: "Goblin Raider" },
+    { label: "Bandit (CR 1/2)", race: "any", role: "rogue", cr: "1/2", title: "Highway Bandit" },
+    { label: "Cult Fanatic (CR 2)", race: "any", role: "cleric", cr: "2", title: "Cult Fanatic" },
+    { label: "Veteran (CR 3)", race: "any", role: "guard", cr: "3", title: "Veteran Sellsword" },
+    { label: "Knight (CR 3)", race: "human", role: "knight", cr: "3", title: "Sworn Knight" },
+    { label: "Assassin (CR 5)", race: "elf", role: "rogue", cr: "5", title: "Guild Assassin" },
+    { label: "Mage (CR 6)", race: "tiefling", role: "mage", cr: "6", title: "Arcane Mage" },
+    { label: "Warlord (CR 10)", race: "halforc", role: "knight", cr: "10", title: "Warlord Boss" }
+  ];
+
+  const APPEARANCES = [
+    "Weathered scar across the brow, sharp eyes, speaks in clipped sentences.",
+    "Immaculate cloak, silver signet ring, drummed fingers when impatient.",
+    "Dusty boots, crooked grin, constantly flips a tarnished copper coin.",
+    "Hoarse voice, braided beard/hair, smells faintly of pine and lamp oil.",
+    "Cold stare, dark hooded mantle, moves with unnerving quietness."
+  ];
+
+  const IDEALS = [
+    "Order: Law and hierarchy keep chaos at bay.",
+    "Greed: Everything and everyone has a price.",
+    "Loyalty: Never betray the guild, house, or pack.",
+    "Knowledge: Secrets are worth more than gold.",
+    "Survival: Live to fight another day by any means."
+  ];
+
+  const FLAWS = [
+    "Holds a bitter grudge against a local noble or adventuring party.",
+    "Secretly terrified of magic or undead.",
+    "Overconfident; underestimates foes who look poorly equipped.",
+    "Addicted to gambling and deeply in debt to dangerous creditors.",
+    "Easily bribed if offered rare wine, relics, or safe passage."
+  ];
+
+  // Helpers
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const abilityMod = (score) => Math.floor((score - 10) / 2);
+  const fmtMod = (m) => (m >= 0 ? `+${m}` : `${m}`);
+  const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function rollDiceExpr(expr) {
+    const clean = String(expr || "1d6").toLowerCase().replace(/\s+/g, "");
+    const parts = clean.match(/[+-]?(\d+d\d+|\d+)/g) || ["1d6"];
+    let total = 0;
+    const detail = [];
+    parts.forEach((p) => {
+      const sign = p.startsWith("-") ? -1 : 1;
+      const body = p.replace(/^[+-]/, "");
+      if (body.includes("d")) {
+        const [cStr, sStr] = body.split("d");
+        const cnt = clamp(parseInt(cStr, 10) || 1, 1, 30);
+        const sides = clamp(parseInt(sStr, 10) || 6, 2, 100);
+        const rolls = [];
+        for (let i = 0; i < cnt; i++) {
+          const r = rand(1, sides);
+          rolls.push(r);
+          total += sign * r;
+        }
+        detail.push(`${sign < 0 ? "-" : ""}${cnt}d${sides}[${rolls.join(",")}]`);
+      } else {
+        const flat = parseInt(body, 10) || 0;
+        total += sign * flat;
+        detail.push(`${sign < 0 ? "-" : "+"}${flat}`);
+      }
+    });
+    return { total: Math.max(1, total), detail: detail.join(" ") };
+  }
+
+  let state = {
+    npc: null,
+    roster: [],
+    rollMode: "normal",
+    showAllSkills: false
+  };
+
+  function loadRoster() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      state.roster = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(state.roster)) state.roster = [];
+    } catch { state.roster = []; }
+  }
+
+  function saveRoster() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.roster)); } catch {}
+  }
+
+  function generateNpc(opts) {
+    const o = opts || {};
+    const crObj = CR_TABLE.find((c) => c.cr === o.cr) || CR_TABLE[4];
+    const race = o.race && o.race !== "any" ? (RACES.find((r) => r.id === o.race) || pick(RACES)) : pick(RACES);
+    const role = o.role && o.role !== "any" ? (ROLES.find((r) => r.id === o.role) || pick(ROLES)) : pick(ROLES);
+    const alignment = o.align && o.align !== "any" ? o.align : pick(["Lawful Neutral", "True Neutral", "Chaotic Neutral", "Lawful Evil", "Neutral Evil", "Neutral Good"]);
+
+    const attrs = {
+      STR: clamp(crObj.baseStat + rand(-2, 2), 6, 20),
+      DEX: clamp(crObj.baseStat + rand(-2, 2), 6, 20),
+      CON: clamp(crObj.baseStat + rand(-1, 2), 8, 20),
+      INT: clamp(crObj.baseStat + rand(-2, 2), 6, 20),
+      WIS: clamp(crObj.baseStat + rand(-2, 2), 6, 20),
+      CHA: clamp(crObj.baseStat + rand(-2, 2), 6, 20)
+    };
+    (role.primary || []).forEach((k, i) => {
+      attrs[k] = clamp(crObj.baseStat + (i === 0 ? rand(2, 4) : rand(1, 3)), 10, 22);
+    });
+
+    const conMod = abilityMod(attrs.CON);
+    const avgPerDie = (role.hdDie / 2) + 0.5;
+    const hpMax = Math.max(4, Math.round(crObj.hd * (avgPerDie + conMod)));
+    const hitDice = `${crObj.hd}d${role.hdDie}${conMod >= 0 ? `+${crObj.hd * conMod}` : `${crObj.hd * conMod}`}`;
+
+    const actions = (role.weapons || ["club"]).map((id) => {
+      const a = ACTIONS_CATALOG.find((x) => x.id === id) || ACTIONS_CATALOG[0];
+      return { ...a };
+    });
+
+    const traits = [race.trait, ...(role.traits || [])];
+    if (crObj.multi > 1 && !role.caster) {
+      traits.unshift({ name: "Multiattack", desc: `Makes ${crObj.multi} weapon attacks on its turn.` });
+    }
+
+    let spellcasting = null;
+    if (role.caster && crObj.spellLv > 0) {
+      const maxSlotLv = Math.min(4, Math.ceil(crObj.spellLv / 2));
+      const pool = SPELL_POOLS[role.caster] || SPELL_POOLS.INT;
+      const spells = pool.filter((s) => s.level <= maxSlotLv);
+      const slots = {};
+      for (let lv = 1; lv <= maxSlotLv; lv++) {
+        slots[lv] = { cur: lv === 1 ? 4 : lv === 2 ? 3 : 2, max: lv === 1 ? 4 : lv === 2 ? 3 : 2 };
+      }
+      spellcasting = { ability: role.caster, slots, spells };
+    }
+
+    const gp = crObj.xp < 100 ? rand(1, 10) : Math.round(crObj.xp / 15) + rand(5, 30);
+
+    return {
+      id: "dnd_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name: pick(race.names),
+      title: o.title || role.name,
+      race: race.id,
+      size: race.size,
+      alignment,
+      cr: crObj.cr,
+      xp: crObj.xp,
+      pb: crObj.pb,
+      speed: race.speed,
+      senses: race.senses,
+      ac: crObj.ac,
+      armorNote: role.armor,
+      hp: hpMax,
+      hpMax,
+      hpTemp: 0,
+      hitDice,
+      attrs,
+      saves: [...(role.saves || [])],
+      skills: [...(role.skills || [])],
+      conditions: [],
+      actions,
+      traits,
+      spellcasting,
+      appearance: pick(APPEARANCES),
+      ideal: pick(IDEALS),
+      flaw: pick(FLAWS),
+      loot: `${gp} gp, ${role.armor}, personal gear`,
+      notes: ""
+    };
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  function initSelects() {
+    $("genRace").innerHTML = '<option value="any">Any Race</option>' + RACES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+    $("npcRace").innerHTML = RACES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+    $("genRole").innerHTML = '<option value="any">Any Archetype</option>' + ROLES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+    $("genCr").innerHTML = CR_TABLE.map((c) => `<option value="${c.cr}" ${c.cr === "1" ? "selected" : ""}>CR ${c.cr} (${c.xp} XP)</option>`).join("");
+    $("addActionSelect").innerHTML = ACTIONS_CATALOG.map((a) => `<option value="${a.id}">${a.name} (${a.dice})</option>`).join("");
+
+    const pg = $("presetGrid");
+    pg.replaceChildren();
+    PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn";
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        state.npc = generateNpc({ race: p.race, role: p.role, cr: p.cr, title: p.title });
+        renderSheet();
+      });
+      pg.appendChild(btn);
+    });
+  }
+
+  function rollD20(label, bonus) {
+    let rolls = [rand(1, 20)];
+    let picked = rolls[0];
+    if (state.rollMode === "adv") {
+      rolls.push(rand(1, 20));
+      picked = Math.max(rolls[0], rolls[1]);
+    } else if (state.rollMode === "dis") {
+      rolls.push(rand(1, 20));
+      picked = Math.min(rolls[0], rolls[1]);
+    }
+    const total = picked + (bonus || 0);
+    const modeTag = state.rollMode === "adv" ? " [Adv]" : state.rollMode === "dis" ? " [Dis]" : "";
+    const rollStr = rolls.length > 1 ? `[${rolls.join(", ")} → ${picked}]` : `[${picked}]`;
+    const modStr = bonus ? ` ${fmtMod(bonus)}` : "";
+    let badge = "";
+    if (picked === 20) badge = '<span class="badge-crit">NAT 20!</span>';
+    else if (picked === 1) badge = '<span class="badge-fumble">NAT 1</span>';
+
+    $("rollResult").innerHTML = `<strong>${escapeHtml(label)}</strong>${modeTag}: ${rollStr}${modStr} = <strong style="color:var(--gold);font-size:1.02rem;">${total}</strong> ${badge}`;
+  }
+
+  function renderDerived() {
+    const npc = state.npc;
+    const raceObj = RACES.find((r) => r.id === npc.race) || RACES[0];
+    const percBonus = abilityMod(npc.attrs.WIS) + (npc.skills.includes("perception") ? npc.pb : 0);
+    $("derivedStrip").innerHTML = `
+      <span class="derived-pill">${escapeHtml(npc.size || raceObj.size)} Humanoid (${escapeHtml(raceObj.name)})</span>
+      <span class="derived-pill">CR<strong>${escapeHtml(npc.cr)}</strong> (${npc.xp} XP)</span>
+      <span class="derived-pill">Prof. Bonus<strong>+${npc.pb}</strong></span>
+      <span class="derived-pill">Passive Perception<strong>${10 + percBonus}</strong></span>
+      <span class="derived-pill">Senses<strong>${escapeHtml(npc.senses || raceObj.senses)}</strong></span>
+    `;
+    $("initModDisplay").textContent = fmtMod(abilityMod(npc.attrs.DEX));
+  }
+
+  function renderVitals() {
+    const npc = state.npc;
+    $("hpCurrent").value = npc.hp;
+    $("hpMax").value = npc.hpMax;
+    $("hpTemp").value = npc.hpTemp || 0;
+    $("hitDiceLabel").textContent = npc.hitDice ? `(${npc.hitDice})` : "";
+    $("hpBar").style.width = `${clamp((npc.hp / Math.max(1, npc.hpMax)) * 100, 0, 100)}%`;
+    $("npcAc").value = npc.ac;
+    $("npcArmorNote").value = npc.armorNote || "";
+    $("npcSpeed").value = npc.speed || "30 ft.";
+  }
+
+  function renderAttributes() {
+    const npc = state.npc;
+    const grid = $("attrGrid");
+    grid.replaceChildren();
+    ["STR", "DEX", "CON", "INT", "WIS", "CHA"].forEach((key) => {
+      const score = npc.attrs[key];
+      const mod = abilityMod(score);
+      const isSaveProf = npc.saves.includes(key);
+      const saveBonus = mod + (isSaveProf ? npc.pb : 0);
+
+      const card = document.createElement("div");
+      card.className = "attr-card";
+
+      const name = document.createElement("div");
+      name.className = "attr-name";
+      name.textContent = key;
+
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "1"; inp.max = "30";
+      inp.className = "input attr-input";
+      inp.value = score;
+      inp.addEventListener("change", () => {
+        npc.attrs[key] = clamp(parseInt(inp.value, 10) || 10, 1, 30);
+        renderDerived(); renderAttributes(); renderActions(); renderSkills(); renderTraitsAndSpells();
+      });
+
+      const modEl = document.createElement("div");
+      modEl.className = "attr-mod";
+      modEl.textContent = fmtMod(mod);
+
+      const saveRow = document.createElement("label");
+      saveRow.className = "attr-save-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = isSaveProf;
+      cb.addEventListener("change", () => {
+        if (cb.checked && !npc.saves.includes(key)) npc.saves.push(key);
+        else npc.saves = npc.saves.filter((s) => s !== key);
+        renderAttributes();
+      });
+      const saveTxt = document.createElement("span");
+      saveTxt.textContent = `Save ${fmtMod(saveBonus)}`;
+      saveRow.append(cb, saveTxt);
+
+      const btns = document.createElement("div");
+      btns.className = "attr-btns no-print";
+
+      const chkBtn = document.createElement("button");
+      chkBtn.type = "button"; chkBtn.className = "btn btn-xs"; chkBtn.textContent = "Chk";
+      chkBtn.addEventListener("click", () => rollD20(`${key} Check`, mod));
+
+      const svBtn = document.createElement("button");
+      svBtn.type = "button"; svBtn.className = "btn btn-xs btn-gold"; svBtn.textContent = "Save";
+      svBtn.addEventListener("click", () => rollD20(`${key} Save`, saveBonus));
+
+      btns.append(chkBtn, svBtn);
+      card.append(name, inp, modEl, saveRow, btns);
+      grid.appendChild(card);
+    });
+
+    const crow = $("conditionsRow");
+    crow.replaceChildren();
+    CONDITIONS.forEach((cond) => {
+      const active = npc.conditions.includes(cond);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "cond-chip" + (active ? " active" : "");
+      chip.textContent = cond;
+      chip.addEventListener("click", () => {
+        if (active) npc.conditions = npc.conditions.filter((c) => c !== cond);
+        else npc.conditions.push(cond);
+        renderAttributes();
+      });
+      crow.appendChild(chip);
+    });
+  }
+
+  function renderActions() {
+    const npc = state.npc;
+    const tbody = $("actionsBody");
+    tbody.replaceChildren();
+    if (!npc.actions.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-hint">No actions equipped. Add one above.</td></tr>';
+      return;
+    }
+
+    npc.actions.forEach((act, idx) => {
+      const mod = abilityMod(npc.attrs[act.attr || "STR"]);
+      const toHit = mod + npc.pb;
+      const dmgExpr = act.noModDmg ? act.dice : `${act.dice}${mod !== 0 ? fmtMod(mod) : ""}`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(act.name)}</strong></td>
+        <td><strong style="color:var(--gold);">${fmtMod(toHit)}</strong></td>
+        <td><strong>${escapeHtml(dmgExpr)}</strong> <span style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(act.dmgType || "")}</span></td>
+        <td style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(act.notes || "")}</td>
+      `;
+
+      const tdAct = document.createElement("td");
+      tdAct.className = "no-print";
+      tdAct.style.textAlign = "right";
+
+      const atkBtn = document.createElement("button");
+      atkBtn.type = "button"; atkBtn.className = "btn btn-xs btn-primary"; atkBtn.textContent = "⚔ Attack";
+      atkBtn.addEventListener("click", () => rollD20(`${act.name} Attack`, toHit));
+
+      const dmgBtn = document.createElement("button");
+      dmgBtn.type = "button"; dmgBtn.className = "btn btn-xs btn-gold"; dmgBtn.style.marginLeft = "4px"; dmgBtn.textContent = "💥 Dmg";
+      dmgBtn.addEventListener("click", () => {
+        const r = rollDiceExpr(dmgExpr);
+        $("rollResult").innerHTML = `<strong>${escapeHtml(act.name)} Damage</strong> (${escapeHtml(dmgExpr)}): <strong style="color:var(--gold);font-size:1.02rem;">${r.total} ${escapeHtml(act.dmgType || "")}</strong> <span style="color:var(--text-muted);font-size:0.78rem;">(${escapeHtml(r.detail)})</span>`;
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn btn-xs btn-danger"; delBtn.style.marginLeft = "4px"; delBtn.textContent = "✕";
+      delBtn.addEventListener("click", () => { npc.actions.splice(idx, 1); renderActions(); });
+
+      tdAct.append(atkBtn, dmgBtn, delBtn);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSkills() {
+    const npc = state.npc;
+    const grid = $("skillsGrid");
+    grid.replaceChildren();
+
+    const list = state.showAllSkills ? SKILLS_LIST : SKILLS_LIST.filter((s) => npc.skills.includes(s.id));
+    $("toggleAllSkillsBtn").textContent = state.showAllSkills ? "Show Proficient Only" : "Show All 18 Skills";
+
+    if (!list.length) {
+      grid.innerHTML = '<p class="empty-hint">No proficient skills. Click "Show All 18 Skills" to toggle proficiencies.</p>';
+      return;
+    }
+
+    list.forEach((s) => {
+      const isProf = npc.skills.includes(s.id);
+      const bonus = abilityMod(npc.attrs[s.attr]) + (isProf ? npc.pb : 0);
+
+      const row = document.createElement("div");
+      row.className = "skill-row" + (isProf ? " prof" : "");
+
+      const left = document.createElement("label");
+      left.style.cssText = "display:flex;align-items:center;gap:6px;cursor:pointer;";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = isProf;
+      cb.addEventListener("change", () => {
+        if (cb.checked && !npc.skills.includes(s.id)) npc.skills.push(s.id);
+        else npc.skills = npc.skills.filter((x) => x !== s.id);
+        renderDerived(); renderSkills();
+      });
+      const txt = document.createElement("span");
+      txt.innerHTML = `<span class="skill-name">${escapeHtml(s.name)}</span><span class="skill-attr">${s.attr}</span>`;
+      left.append(cb, txt);
+
+      const right = document.createElement("div");
+      right.className = "skill-right";
+      const val = document.createElement("span");
+      val.className = "skill-bonus";
+      val.textContent = fmtMod(bonus);
+
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-xs no-print"; btn.textContent = "🎲";
+      btn.addEventListener("click", () => rollD20(s.name, bonus));
+
+      right.append(val, btn);
+      row.append(left, right);
+      grid.appendChild(row);
+    });
+  }
+
+  function renderTraitsAndSpells() {
+    const npc = state.npc;
+    const tList = $("traitsList");
+    tList.replaceChildren();
+    npc.traits.forEach((t) => {
+      const card = document.createElement("div");
+      card.className = "ability-card";
+      card.innerHTML = `<div class="ability-head"><span class="ability-name">${escapeHtml(t.name)}</span></div><p class="ability-desc">${escapeHtml(t.desc)}</p>`;
+      tList.appendChild(card);
+    });
+
+    const spSec = $("spellcastingSection");
+    if (!npc.spellcasting) {
+      spSec.style.display = "none";
+      return;
+    }
+    spSec.style.display = "block";
+    const sc = npc.spellcasting;
+    const mod = abilityMod(npc.attrs[sc.ability] || 14);
+    const dc = 8 + npc.pb + mod;
+    const atk = npc.pb + mod;
+    $("spellDcBadge").textContent = `${sc.ability} • Save DC ${dc} • Attack ${fmtMod(atk)}`;
+
+    const strip = $("spellSlotsStrip");
+    strip.replaceChildren();
+    Object.keys(sc.slots).forEach((lv) => {
+      const slot = sc.slots[lv];
+      const pill = document.createElement("div");
+      pill.className = "slot-pill";
+      pill.innerHTML = `<strong>Lvl ${lv}:</strong> ${slot.cur}/${slot.max}`;
+      const useBtn = document.createElement("button");
+      useBtn.type = "button"; useBtn.className = "btn btn-xs no-print"; useBtn.textContent = "-";
+      useBtn.addEventListener("click", () => { slot.cur = Math.max(0, slot.cur - 1); renderTraitsAndSpells(); });
+      const addBtn = document.createElement("button");
+      addBtn.type = "button"; addBtn.className = "btn btn-xs no-print"; addBtn.textContent = "+";
+      addBtn.addEventListener("click", () => { slot.cur = Math.min(slot.max, slot.cur + 1); renderTraitsAndSpells(); });
+      pill.append(useBtn, addBtn);
+      strip.appendChild(pill);
+    });
+
+    const sList = $("spellsList");
+    sList.replaceChildren();
+    sc.spells.forEach((sp) => {
+      const card = document.createElement("div");
+      card.className = "ability-card";
+      card.innerHTML = `<div class="ability-head"><span class="ability-name">${escapeHtml(sp.name)} <span style="color:var(--text-dim);font-weight:400;font-size:0.74rem;">(Lvl ${sp.level})</span></span></div><p class="ability-desc">${escapeHtml(sp.desc)}</p>`;
+      sList.appendChild(card);
+    });
+  }
+
+  function renderRoster() {
+    const q = ($("rosterSearch").value || "").trim().toLowerCase();
+    const list = $("rosterList");
+    list.replaceChildren();
+    $("rosterCount").textContent = String(state.roster.length);
+
+    const filtered = state.roster.filter((item) => !q || `${item.name} ${item.title} ${item.cr} ${item.race}`.toLowerCase().includes(q));
+    if (!filtered.length) {
+      list.innerHTML = `<p class="empty-hint">${state.roster.length ? "No matching NPCs." : "No saved NPCs yet."}</p>`;
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "roster-item" + (state.npc && state.npc.id === item.id ? " active" : "");
+      const meta = document.createElement("div");
+      meta.className = "roster-meta";
+      meta.innerHTML = `<div class="roster-name">${escapeHtml(item.name)}</div><div class="roster-sub">${escapeHtml(item.title)} • CR ${escapeHtml(item.cr)} • HP ${item.hp}/${item.hpMax}</div>`;
+      row.addEventListener("click", () => {
+        state.npc = JSON.parse(JSON.stringify(item));
+        renderSheet(); renderRoster();
+      });
+
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-xs btn-danger"; del.textContent = "✕";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.roster = state.roster.filter((x) => x.id !== item.id);
+        saveRoster(); renderRoster();
+      });
+      row.append(meta, del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderSheet() {
+    const npc = state.npc;
+    $("npcName").value = npc.name || "";
+    $("npcTitle").value = npc.title || "";
+    $("npcRace").value = npc.race || "human";
+    $("npcAlign").value = npc.alignment || "";
+    $("npcAppearance").value = npc.appearance || "";
+    $("npcIdeal").value = npc.ideal || "";
+    $("npcFlaw").value = npc.flaw || "";
+    $("npcLoot").value = npc.loot || "";
+    $("npcNotes").value = npc.notes || "";
+
+    renderDerived();
+    renderVitals();
+    renderAttributes();
+    renderActions();
+    renderSkills();
+    renderTraitsAndSpells();
+  }
+
+  function bindEvents() {
+    $("quickRollNpcBtn").addEventListener("click", () => {
+      state.npc = generateNpc({ cr: $("genCr").value });
+      renderSheet(); renderRoster();
+    });
+    $("generateCustomBtn").addEventListener("click", () => {
+      state.npc = generateNpc({
+        race: $("genRace").value, role: $("genRole").value,
+        cr: $("genCr").value, align: $("genAlign").value
+      });
+      renderSheet(); renderRoster();
+    });
+    $("saveNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      const idx = state.roster.findIndex((x) => x.id === copy.id);
+      if (idx >= 0) state.roster[idx] = copy; else state.roster.unshift(copy);
+      saveRoster(); renderRoster();
+      $("rollResult").innerHTML = `Saved <strong>${escapeHtml(copy.name)}</strong> to local 5e roster.`;
+    });
+    $("duplicateNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      copy.id = "dnd_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      copy.name = `${copy.name} #2`;
+      copy.hp = copy.hpMax; copy.hpTemp = 0;
+      state.npc = copy;
+      state.roster.unshift(JSON.parse(JSON.stringify(copy)));
+      saveRoster(); renderSheet(); renderRoster();
+    });
+    $("printBtn").addEventListener("click", () => window.print());
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.npc, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${(state.npc.name || "dnd5e_npc").replace(/[^a-z0-9_-]/gi, "_")}.json`;
+      a.click(); URL.revokeObjectURL(url);
+    });
+    $("importJsonBtn").addEventListener("click", () => $("importFileInput").click());
+    $("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || !parsed.attrs) throw new Error("Invalid");
+          state.npc = parsed; renderSheet();
+        } catch {
+          $("rollResult").innerHTML = '<span class="badge-fumble">Invalid JSON file.</span>';
+        }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+
+    $("npcName").addEventListener("input", (e) => { state.npc.name = e.target.value; });
+    $("npcTitle").addEventListener("input", (e) => { state.npc.title = e.target.value; });
+    $("npcRace").addEventListener("change", (e) => { state.npc.race = e.target.value; renderDerived(); });
+    $("npcAlign").addEventListener("input", (e) => { state.npc.alignment = e.target.value; });
+    $("npcAc").addEventListener("change", (e) => { state.npc.ac = clamp(parseInt(e.target.value, 10) || 10, 5, 30); });
+    $("npcArmorNote").addEventListener("input", (e) => { state.npc.armorNote = e.target.value; });
+    $("npcSpeed").addEventListener("input", (e) => { state.npc.speed = e.target.value; });
+    $("npcAppearance").addEventListener("input", (e) => { state.npc.appearance = e.target.value; });
+    $("npcIdeal").addEventListener("input", (e) => { state.npc.ideal = e.target.value; });
+    $("npcFlaw").addEventListener("input", (e) => { state.npc.flaw = e.target.value; });
+    $("npcLoot").addEventListener("input", (e) => { state.npc.loot = e.target.value; });
+    $("npcNotes").addEventListener("input", (e) => { state.npc.notes = e.target.value; });
+
+    $("hpCurrent").addEventListener("change", (e) => { state.npc.hp = clamp(parseInt(e.target.value, 10) || 0, 0, 9999); renderVitals(); });
+    $("hpMax").addEventListener("change", (e) => { state.npc.hpMax = clamp(parseInt(e.target.value, 10) || 1, 1, 9999); renderVitals(); });
+    $("hpTemp").addEventListener("change", (e) => { state.npc.hpTemp = clamp(parseInt(e.target.value, 10) || 0, 0, 999); });
+
+    document.querySelectorAll("[data-hp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.hp;
+        if (d === "full") { state.npc.hp = state.npc.hpMax; }
+        else {
+          let delta = parseInt(d, 10);
+          if (delta < 0 && state.npc.hpTemp > 0) {
+            const absorbed = Math.min(state.npc.hpTemp, -delta);
+            state.npc.hpTemp -= absorbed;
+            delta += absorbed;
+          }
+          state.npc.hp = clamp(state.npc.hp + delta, 0, state.npc.hpMax);
+        }
+        renderVitals();
+      });
+    });
+
+    $("rollInitBtn").addEventListener("click", () => rollD20("Initiative", abilityMod(state.npc.attrs.DEX)));
+    $("addActionBtn").addEventListener("click", () => {
+      const a = ACTIONS_CATALOG.find((x) => x.id === $("addActionSelect").value);
+      if (a) { state.npc.actions.push({ ...a }); renderActions(); }
+    });
+    $("toggleAllSkillsBtn").addEventListener("click", () => { state.showAllSkills = !state.showAllSkills; renderSkills(); });
+    $("rosterSearch").addEventListener("input", renderRoster);
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.rollMode = btn.dataset.mode || "normal";
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+    $("rollFreeD20Btn").addEventListener("click", () => rollD20("Open d20 Roll", 0));
+  }
+
+  loadRoster();
+  initSelects();
+  state.npc = state.roster.length ? JSON.parse(JSON.stringify(state.roster[0])) : generateNpc({ cr: "2", role: "guard" });
+  renderSheet();
+  renderRoster();
+  bindEvents();
+})();
+</script>
+
+<!-- RPG_HUB_WELCOME_START -->
+<style>
+#welcomeOverlay.hub-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(7, 9, 14, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#welcomeOverlay.hub-welcome-overlay.hidden { display: none !important; }
+.hub-w-card {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #131722;
+  color: #eef2f8;
+  border: 1px solid #2a344d;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+.hub-w-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, #b91c1c, #d4a853);
+}
+.hub-w-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.hub-w-sub {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: #9aa8c4;
+}
+.hub-w-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.hub-w-tab {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.hub-w-tab strong {
+  color: #d4a853;
+}
+.hub-w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #b91c1c, #d4a853);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.hub-w-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+@media print {
+  #welcomeOverlay.hub-welcome-overlay { display: none !important; }
+}
+</style>
+<div id="welcomeOverlay" class="hub-welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="hubWelcomeTitle">
+  <div class="hub-w-card">
+    <h1 id="hubWelcomeTitle" class="hub-w-title">🐉 D&D 5e NPC Studio</h1>
+    <p class="hub-w-sub">5th Edition Stat Block Generator & Encounter Tracker — v1.0.1</p>
+    <div class="hub-w-tabs">
+      <div class="hub-w-tab"><strong>🎲 CR 0–12 Auto-Scaling & Archetypes</strong> — 10 Quick Archetypes (Commoner to Warlord) plus custom generation scaling PB, XP, HP, AC, Multiattack, and Spells.</div>
+      <div class="hub-w-tab"><strong>⚔ Advantage / Disadvantage d20 Roller</strong> — One-click Initiative, Ability Checks, Saving Throws, Skills, Attacks, and Damage with NAT 20 / NAT 1 callouts.</div>
+      <div class="hub-w-tab"><strong>❤ Live HP, Temp HP & Conditions</strong> — Temp HP absorbs damage automatically; toggle all 12 5e Conditions and track Spell Slots live.</div>
+      <div class="hub-w-tab"><strong>💾 Local Roster & Print</strong> — Save NPCs locally, duplicate encounter squads, print classic stat blocks, and export/import JSON.</div>
+    </div>
+    <button type="button" id="welcomeStartBtn" class="hub-w-btn">&#9654; Get Started</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov = document.getElementById('welcomeOverlay');
+  if (!ov) return;
+  function closeOv(){ ov.style.display = 'none'; ov.classList.add('hidden'); }
+  var btn = document.getElementById('welcomeStartBtn');
+  if (btn) btn.addEventListener('click', closeOv);
+  ov.addEventListener('click', function(e){ if (e.target === ov) closeOv(); });
+  document.addEventListener('keydown', function onEsc(e){
+    if (e.key === 'Escape' && !ov.classList.contains('hidden')) {
+      closeOv();
+      document.removeEventListener('keydown', onEsc);
+    }
+  });
+})();
+</script>
+<!-- RPG_HUB_WELCOME_END -->
+</body>
+</html>

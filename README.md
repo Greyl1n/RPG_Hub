@@ -9,26 +9,42 @@ A lightweight, **offline-first**, **zero-tracking** web portal for launching and
 
 ## Included Applications
 
+### Character Managers (7 Apps)
+
 | Application | Tabletop System | Role | Entry Point |
 | :--- | :--- | :--- | :--- |
 | **Cyberpunk RED** (`v5.5.0`) | Cyberpunk RED | Player & GM | `Cyberpunk_Character_v5/index.html` |
-| **Dragonbane** | Dragonbane (*Drakar och Demoner*) | Player | `Dragonbane/dragonbane_app.html` |
-| **Dune: Imperium** | Dune: Adventures in the Imperium (2d20) | Player & GM | `Dune_RPG/index.html` |
-| **Rolemaster Unified** (`v1.5`) | Rolemaster Unified (RMU) | Player | `RMU_NEW_v1/index.html` |
-| **RuneQuest: Glorantha** | RuneQuest: Roleplaying in Glorantha | Player & GM | `RQG/runequest_app.html` |
-| **RuneQuest: NPC Studio** | RuneQuest: Roleplaying in Glorantha | GM / NPC | `RQG/runequest_npc_app.html` |
+| **Dragonbane** (`v1.0.1`) | Dragonbane (*Drakar och Demoner*) | Player | `Dragonbane/dragonbane_app.html` |
+| **Dune: Imperium** (`v1.0.1`) | Dune: Adventures in the Imperium (2d20) | Player & GM | `Dune_RPG/index.html` |
+| **Rolemaster Unified** (`v1.5.0`) | Rolemaster Unified (RMU) | Player | `RMU_NEW_v1/index.html` |
+| **RuneQuest: Glorantha** (`v1.0.1`) | RuneQuest: Roleplaying in Glorantha | Player & GM | `RQG/runequest_app.html` |
+| **Pathfinder 2nd Edition** (`v1.0.2`) | Pathfinder 2e | Player | `Pathfinder_2/pathfinder2e_app.html` |
+| **Dungeons & Dragons 5e** (`v1.0.1`) | D&D 5th Edition | Player | `DnD_5ed/dnd5e_app.html` |
+
+### Game Master Section — NPC Studios (7 Apps)
+
+| Application | Tabletop System | Entry Point |
+| :--- | :--- | :--- |
+| **RuneQuest: NPC Studio** (`v1.0.1`) | RuneQuest: Glorantha | `RQG/runequest_npc_app.html` |
+| **Dragonbane: NPC Studio** (`v1.0.1`) | Dragonbane (*Drakar och Demoner*) | `Dragonbane/dragonbane_npc_app.html` |
+| **D&D 5e: NPC Studio** (`v1.0.1`) | D&D 5th Edition | `DnD_5ed/dnd5e_npc_app.html` |
+| **Pathfinder 2e: NPC Studio** (`v1.0.1`) | Pathfinder 2e | `Pathfinder_2/pathfinder2e_npc_app.html` |
+| **Cyberpunk RED: NPC Studio** (`v1.0.1`) | Cyberpunk RED | `Cyberpunk_Character_v5/cyberpunk_npc_app.html` |
+| **Dune: NPC Studio** (`v1.0.1`) | Dune: Adventures in the Imperium (2d20) | `Dune_RPG/dune_npc_app.html` |
+| **RMU: NPC Studio** (`v1.0.1`) | Rolemaster Unified (RMU) | `RMU_NEW_v1/rmu_npc_app.html` |
 
 ---
 
 ## Features
 
-- **Unified App Launcher** — Browse all tabletop apps in a responsive card grid with instant search (`/` shortcut), category filters (`All Apps`, `Fantasy`, `Sci-Fi`, `GM Tools`, `Favorites`), and a `Recently Opened` quick-jump bar.
+- **Organized Two-Section Launcher** — Dedicated **Character Managers** (7 apps) and **Game Master Section** (7 standalone NPC Studios) with instant search (`/` shortcut), category filters (`All Apps`, `Character Managers`, `GM Section`, `Fantasy`, `Sci-Fi`, `★ Favorites`), and a `Recently Opened` quick-jump bar.
 - **Integrated Workspace** — Launch any app directly inside the Hub with a compact top navigation bar:
-  - **Quick Switcher** dropdown to jump between RPG systems without returning to the home screen
+  - **Grouped Quick Switcher** dropdown (`Character Managers` & `Game Master Section`) to jump between systems without returning to the home screen
   - **Hide Bar (`▲`)** mode for distraction-free fullscreen play (with a floating corner button to restore)
   - **Open in New Tab (`↗`)** to launch the app's raw standalone HTML directly
-- **Shareable Deep Links** — URL hash routing (`#app=cyberpunk-red`, `#app=dragonbane`, `#app=dune-rpg`, `#app=rmu`, `#app=rqg-adventurer`, `#app=rqg-npc`) supports bookmarking, page reloads, and browser Back/Forward navigation.
-- **Light & Dark Themes** — Saved locally in `localStorage`.
+- **Consistent Startup Welcome Popups** — Every Character Manager and NPC Studio opens with a themed welcome overview modal summarizing its key features and version.
+- **Custom Visual Branding & Themes** — Includes a custom obsidian-and-gold atmospheric background (`assets/hub-bg.jpg`), gilded d20 crest emblem (`assets/hub-icon.png`), and multi-size browser favicon (`favicon.ico`), paired with Light & Dark theme modes saved locally in `localStorage`.
+- **Shareable Deep Links** — URL hash routing (e.g. `#app=cyberpunk-red`, `#app=dragonbane-npc`, `#app=dnd5e-npc`, `#app=pathfinder-2e`, `#app=rmu-npc`) supports bookmarking, page reloads, and browser Back/Forward navigation.
 - **Zero Dependencies & Offline-Ready** — Pure HTML, CSS, and vanilla JavaScript. No external fonts, no CDNs, no frameworks, and no backend server required.
 
 ---
@@ -38,16 +54,22 @@ A lightweight, **offline-first**, **zero-tracking** web portal for launching and
 ```text
 RPG_Hub/
 ├── index.html                 # Hub landing page & integrated app workspace
-├── hub.css                    # Hub styling (dark & light themes)
+├── hub.css                    # Hub styling (dark & light themes + background)
 ├── hub.js                     # Launcher logic, filters, hash routing, local preferences
-├── apps.js                    # Declarative registry of independent apps
+├── apps.js                    # Declarative registry of all 14 independent apps
+├── favicon.ico                # Multi-size browser favicon
+├── assets/
+│   ├── hub-bg.jpg             # Custom atmospheric Hub background
+│   └── hub-icon.png           # Custom gilded d20 crest Hub icon
 ├── build_site.py              # Exports a clean static web bundle into ./site_dist/
 ├── .nojekyll                  # Disables Jekyll processing on GitHub Pages
-├── Cyberpunk_Character_v5/    # Independent app folder
-├── Dragonbane/                # Independent app folder
-├── Dune_RPG/                  # Independent app folder
-├── RMU_NEW_v1/                # Independent app folder
-└── RQG/                       # Independent app folder (PC + NPC apps)
+├── Cyberpunk_Character_v5/    # Independent app folder (PC + NPC Studio)
+├── DnD_5ed/                   # Independent app folder (PC + NPC Studio)
+├── Dragonbane/                # Independent app folder (PC + NPC Studio)
+├── Dune_RPG/                  # Independent app folder (PC + NPC Studio)
+├── Pathfinder_2/              # Independent app folder (PC + NPC Studio)
+├── RMU_NEW_v1/                # Independent app folder (PC + NPC Studio)
+└── RQG/                       # Independent app folder (PC + NPC Studio)
 ```
 
 ---
@@ -78,6 +100,7 @@ Because each app is isolated, adding a new tool takes two steps:
 ```js
 {
   id: "my-rpg",
+  section: "player", // "player" | "gm"
   name: "My RPG App",
   subtitle: "Character Sheet & Dice Roller",
   system: "My RPG System",
@@ -103,7 +126,7 @@ Because each app is isolated, adding a new tool takes two steps:
 
 Individual app folders often contain development artifacts (`node_modules/`, build sources, PDFs, or `.apk` packages) that should not be published to a public website.
 
-Use the included zero-dependency export script to assemble a clean, lightweight static site (~6.75 MB total):
+Use the included zero-dependency export script to assemble a clean, lightweight static site (~8.36 MB total across all 14 apps and Hub assets):
 
 ```bash
 python build_site.py

@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RPG Hub — Tabletop Companion Suite</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" href="assets/hub-icon.png">
+  <link rel="apple-touch-icon" href="assets/hub-icon.png">
   <link rel="stylesheet" href="hub.css">
 </head>
 <body>
@@ -12,16 +15,8 @@
     <header class="hub-header">
       <div class="hub-header-inner">
         <div class="brand">
-          <div class="brand-emblem" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-              <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5"></polygon>
-              <polygon points="16,6 25,21 7,21"></polygon>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="29" y1="9.5" x2="25" y2="21"></line>
-              <line x1="3" y1="9.5" x2="7" y2="21"></line>
-              <line x1="16" y1="30" x2="25" y2="21"></line>
-              <line x1="16" y1="30" x2="7" y2="21"></line>
-            </svg>
+          <div class="brand-emblem">
+            <img src="assets/hub-icon.png" alt="RPG Hub emblem" class="brand-emblem-img">
           </div>
           <div>
             <h1 class="brand-title">RPG Hub</h1>
@@ -66,16 +61,44 @@
       <section class="filter-bar" aria-label="Filter apps">
         <div id="filterPills" class="filter-pills" role="tablist">
           <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All Apps</button>
+          <button type="button" class="filter-pill" data-filter="section:player" role="tab" aria-selected="false">Character Managers</button>
+          <button type="button" class="filter-pill" data-filter="section:gm" role="tab" aria-selected="false">GM Section</button>
           <button type="button" class="filter-pill" data-filter="Fantasy" role="tab" aria-selected="false">Fantasy</button>
           <button type="button" class="filter-pill" data-filter="Sci-Fi" role="tab" aria-selected="false">Sci-Fi</button>
-          <button type="button" class="filter-pill" data-filter="GM" role="tab" aria-selected="false">GM Tools</button>
           <button type="button" class="filter-pill" data-filter="favorites" role="tab" aria-selected="false">★ Favorites</button>
         </div>
         <span id="appCount" class="app-count"></span>
       </section>
 
-      <!-- App Cards Grid -->
-      <section id="appGrid" class="app-grid" aria-label="Available RPG applications"></section>
+      <!-- Character Managers Section -->
+      <section id="playerSection" class="hub-section" aria-label="Character Managers">
+        <div class="hub-section-header">
+          <div class="hub-section-title-wrap">
+            <span class="hub-section-badge" aria-hidden="true">⚔</span>
+            <div>
+              <h2 class="hub-section-title">Character Managers</h2>
+              <p class="hub-section-sub">Player character builders, interactive sheets &amp; companions</p>
+            </div>
+          </div>
+          <span id="playerCount" class="section-count"></span>
+        </div>
+        <div id="playerGrid" class="app-grid"></div>
+      </section>
+
+      <!-- Game Master Section -->
+      <section id="gmSection" class="hub-section hub-section-gm" aria-label="Game Master Section">
+        <div class="hub-section-header">
+          <div class="hub-section-title-wrap">
+            <span class="hub-section-badge hub-section-badge-gm" aria-hidden="true">👑</span>
+            <div>
+              <h2 class="hub-section-title">Game Master Section</h2>
+              <p class="hub-section-sub">Standalone NPC creators, stat-block generators &amp; GM utilities</p>
+            </div>
+          </div>
+          <span id="gmCount" class="section-count"></span>
+        </div>
+        <div id="gmGrid" class="app-grid"></div>
+      </section>
 
       <!-- Empty State -->
       <div id="emptyState" class="empty-state hidden">

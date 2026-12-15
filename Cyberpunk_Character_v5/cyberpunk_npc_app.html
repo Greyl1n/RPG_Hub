@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyberpunk RED — NPC Studio &amp; Mook Generator</title>
+<style>
+:root {
+  --bg: #080a0f;
+  --bg-panel: #10141f;
+  --bg-card: #151b29;
+  --bg-input: #0b0e16;
+  --border: #25304a;
+  --border-strong: #394a70;
+  --text: #edf2ff;
+  --text-muted: #93a4c7;
+  --text-dim: #627294;
+  --pink: #ff2a6d;
+  --pink-soft: rgba(255, 42, 109, 0.16);
+  --cyan: #05d9e8;
+  --cyan-soft: rgba(5, 217, 232, 0.14);
+  --yellow: #fcee09;
+  --yellow-soft: rgba(252, 238, 9, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); line-height: 1.45;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(8, 10, 15, 0.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--pink); padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--pink-soft); border: 1px solid var(--pink);
+  color: var(--cyan); font-size: 1.15rem; font-weight: 800;
+}
+.brand h1 { margin: 0; font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.15; }
+.brand span { font-size: 0.75rem; color: var(--text-muted); }
+
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+  font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+}
+.btn:hover { background: #1e263a; border-color: var(--cyan); }
+.btn-primary { background: var(--pink); border-color: var(--pink); color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); background: var(--pink); }
+.btn-cyan { background: var(--cyan-soft); border-color: rgba(5, 217, 232, 0.45); color: var(--cyan); }
+.btn-cyan:hover { background: rgba(5, 217, 232, 0.24); }
+.btn-danger { background: var(--pink-soft); border-color: rgba(255, 42, 109, 0.45); color: #ff85ad; }
+.btn-sm { padding: 4px 8px; font-size: 0.75rem; }
+.btn-xs { padding: 2px 7px; font-size: 0.72rem; }
+
+.layout {
+  max-width: 1420px; margin: 0 auto; padding: 18px 20px 40px;
+  display: grid; grid-template-columns: 315px 1fr; gap: 18px; align-items: start;
+}
+.sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 74px; }
+
+.panel {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 15px;
+}
+.panel-title {
+  margin: 0 0 12px; font-family: var(--font-mono); font-size: 0.92rem; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--cyan);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.input, .select, .textarea {
+  width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-input);
+  color: var(--text); font-size: 0.84rem;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--cyan); }
+.textarea { resize: vertical; min-height: 68px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.preset-btn {
+  padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-muted); font-size: 0.73rem;
+  font-weight: 600; text-align: left; cursor: pointer; transition: all 0.14s ease;
+}
+.preset-btn:hover { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-soft); }
+
+.roster-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.roster-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer;
+}
+.roster-item:hover { border-color: var(--border-strong); }
+.roster-item.active { border-color: var(--pink); background: var(--pink-soft); }
+.roster-meta { min-width: 0; }
+.roster-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roster-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sheet { display: flex; flex-direction: column; gap: 16px; }
+
+.dice-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: var(--radius); background: #0d121c; border: 1px solid var(--cyan);
+}
+.roll-result { font-size: 0.85rem; font-weight: 600; flex: 1; min-width: 240px; }
+.badge-crit { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--yellow); color: #111; font-weight: 800; font-size: 0.74rem; margin-left: 6px; }
+.badge-fumble { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--pink); color: #fff; font-weight: 800; font-size: 0.74rem; margin-left: 6px; }
+.badge-wound { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--pink-soft); border: 1px solid var(--pink); color: #ff85ad; font-weight: 800; font-size: 0.72rem; }
+
+.sheet-banner {
+  background: linear-gradient(135deg, #1b1020 0%, #101624 65%, #0e1e26 100%);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.sheet-banner::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--pink), var(--cyan));
+}
+
+.identity-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.name-input { font-family: var(--font-mono); font-size: 1.18rem; font-weight: 700; padding: 6px 10px; }
+
+.derived-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.derived-pill {
+  padding: 5px 11px; border-radius: 6px; background: rgba(8, 10, 15, 0.75);
+  border: 1px solid var(--border); font-size: 0.78rem; font-family: var(--font-mono);
+}
+.derived-pill strong { color: var(--cyan); margin-left: 4px; }
+
+.vitals-grid { display: grid; grid-template-columns: 1.25fr 1fr 0.85fr; gap: 14px; }
+.vital-box {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+}
+.vital-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.vital-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-family: var(--font-mono); }
+.vital-nums { display: flex; align-items: center; gap: 5px; font-weight: 800; }
+.vital-num-input { width: 56px; text-align: center; font-weight: 800; font-size: 1rem; padding: 4px 6px; }
+
+.bar-track { height: 8px; border-radius: 999px; background: var(--bg-input); overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border); }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--cyan)); transition: width 0.2s ease; }
+.vital-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.sp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-card {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px; text-align: center;
+}
+.sp-title { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+.sp-val { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: var(--cyan); margin-bottom: 6px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 4px; text-align: center;
+}
+.stat-name { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: var(--pink); margin-bottom: 4px; }
+.stat-input { width: 46px; text-align: center; font-size: 1rem; font-weight: 800; padding: 3px; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.data-table th {
+  text-align: left; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+  color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 7px 8px; border-bottom: 1px solid rgba(37, 48, 74, 0.55); vertical-align: middle; }
+
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.skill-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 10px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border);
+}
+.skill-name { font-size: 0.82rem; font-weight: 600; }
+.skill-stat { font-size: 0.68rem; color: var(--text-dim); margin-left: 4px; font-family: var(--font-mono); }
+.skill-right { display: flex; align-items: center; gap: 5px; }
+.skill-val { width: 44px; text-align: center; padding: 3px; font-weight: 800; font-size: 0.82rem; color: var(--cyan); }
+
+.chrome-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.chrome-chip {
+  padding: 5px 10px; border-radius: 6px; background: var(--bg-card);
+  border: 1px solid rgba(5, 217, 232, 0.35); font-size: 0.78rem;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.empty-hint { font-size: 0.8rem; color: var(--text-dim); font-style: italic; margin: 4px 0; }
+
+@media (max-width: 1080px) {
+  .stat-grid { grid-template-columns: repeat(5, 1fr); }
+}
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .vitals-grid { grid-template-columns: 1fr; }
+  .identity-row { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .app-header, .sidebar, .dice-bar, .no-print, .vital-controls, .btn { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .panel, .sheet-banner, .vital-box, .stat-card, .skill-row, .sp-card, .chrome-chip {
+    background: #fff !important; color: #111 !important; border-color: #333 !important;
+  }
+  .input, .select, .textarea { border: none !important; background: transparent !important; color: #111 !important; padding: 0 !important; }
+  .panel-title, .stat-name, .sp-val, .derived-pill strong { color: #b91c1c !important; }
+}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">⚡</div>
+      <div>
+        <h1>Cyberpunk RED NPC Studio <span style="font-size:0.74rem;opacity:0.75;">v1.0.1</span></h1>
+        <span>Night City Mook, Lieutenant &amp; Boss Generator • Exploding 1d10 • SP Ablation</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="quickRollNpcBtn" type="button" class="btn btn-primary">🎲 Random NPC</button>
+      <button id="saveNpcBtn" type="button" class="btn btn-cyan">💾 Save Roster</button>
+      <button id="duplicateNpcBtn" type="button" class="btn">📋 Duplicate</button>
+      <button id="printBtn" type="button" class="btn">🖨 Print</button>
+      <button id="exportJsonBtn" type="button" class="btn">⬇ Export</button>
+      <button id="importJsonBtn" type="button" class="btn">⬆ Import</button>
+      <input id="importFileInput" type="file" accept=".json" style="display:none">
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2 class="panel-title">Night City Generator</h2>
+
+        <div class="field">
+          <label>Quick Archetypes</label>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="genTier">Threat Tier</label>
+            <select id="genTier" class="select">
+              <option value="mook">Mook</option>
+              <option value="lieutenant" selected>Lieutenant</option>
+              <option value="miniboss">Mini-Boss</option>
+              <option value="boss">Boss / Psycho</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="genRole">Role / Archetype</label>
+            <select id="genRole" class="select"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="genFaction">Gang / Corp Affiliation</label>
+          <select id="genFaction" class="select"></select>
+        </div>
+
+        <button id="generateCustomBtn" type="button" class="btn btn-primary" style="width:100%;">
+          🎲 Generate Custom NPC
+        </button>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Saved Roster</span>
+          <span id="rosterCount" style="font-size:0.74rem;color:var(--text-muted);">0</span>
+        </h2>
+        <div class="field">
+          <input id="rosterSearch" type="search" class="input" placeholder="Filter saved NPCs...">
+        </div>
+        <div id="rosterList" class="roster-list"></div>
+      </section>
+    </aside>
+
+    <main class="sheet">
+      <!-- Exploding 1d10 Dice Bar -->
+      <section class="dice-bar" aria-label="Cyberpunk RED Dice Roller">
+        <div id="rollResult" class="roll-result">Click any Skill, Weapon, Initiative, or Death Save (Exploding 1d10: 10 adds +1d10, 1 subtracts -1d10).</div>
+        <div style="display:flex;gap:6px;">
+          <button id="rollInitBtn" type="button" class="btn btn-sm btn-cyan">⚡ Init</button>
+          <button id="rollDeathSaveBtn" type="button" class="btn btn-sm btn-danger">💀 Death Save</button>
+          <button id="rollFreeD10Btn" type="button" class="btn btn-sm">🎲 1d10</button>
+        </div>
+      </section>
+
+      <!-- Identity Banner -->
+      <section class="sheet-banner">
+        <div class="identity-row">
+          <div class="field" style="margin:0;">
+            <label for="npcHandle">Handle / Name</label>
+            <input id="npcHandle" type="text" class="input name-input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcRole">Role</label>
+            <input id="npcRole" type="text" class="input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcFaction">Affiliation</label>
+            <input id="npcFaction" type="text" class="input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcTier">Threat Tier</label>
+            <select id="npcTier" class="select">
+              <option value="mook">Mook</option>
+              <option value="lieutenant">Lieutenant</option>
+              <option value="miniboss">Mini-Boss</option>
+              <option value="boss">Boss / Cyberpsycho</option>
+            </select>
+          </div>
+        </div>
+        <div id="derivedStrip" class="derived-strip"></div>
+      </section>
+
+      <!-- HP, Armor SP Ablation & Combat Info -->
+      <section class="vitals-grid">
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Hit Points (HP)</span>
+            <div class="vital-nums">
+              <input id="hpCurrent" type="number" class="input vital-num-input" min="0" max="999">
+              <span style="color:var(--text-dim);">/</span>
+              <input id="hpMax" type="number" class="input vital-num-input" min="1" max="999">
+            </div>
+          </div>
+          <div class="bar-track"><div id="hpBar" class="bar-fill" style="width:100%"></div></div>
+          <div class="vital-controls">
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-15">-15</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-10">-10</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-5">-5</button>
+            <button type="button" class="btn btn-xs btn-danger" data-hp="-1">-1</button>
+            <button type="button" class="btn btn-xs" data-hp="5">+5</button>
+            <button type="button" class="btn btn-xs btn-cyan" data-hp="full">Full</button>
+          </div>
+        </div>
+
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Armor SP (Ablation)</span>
+            <button id="repairArmorBtn" type="button" class="btn btn-xs btn-cyan no-print">Repair</button>
+          </div>
+          <div class="sp-row">
+            <div class="sp-card">
+              <div class="sp-title">Head SP</div>
+              <div id="headSpVal" class="sp-val">11</div>
+              <button id="ablateHeadBtn" type="button" class="btn btn-xs btn-danger no-print">-1 Ablate</button>
+            </div>
+            <div class="sp-card">
+              <div class="sp-title">Body SP</div>
+              <div id="bodySpVal" class="sp-val">11</div>
+              <button id="ablateBodyBtn" type="button" class="btn btn-xs btn-danger no-print">-1 Ablate</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vital-box">
+          <div class="vital-head">
+            <span class="vital-label">Armor &amp; Status</span>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="npcArmorName">Equipped Armor</label>
+            <input id="npcArmorName" type="text" class="input">
+          </div>
+          <div id="woundStatus" style="font-size:0.78rem;color:var(--text-muted);">Status: Healthy</div>
+        </div>
+      </section>
+
+      <!-- 10 Cyberpunk RED STATS -->
+      <section class="panel">
+        <h2 class="panel-title">STATs (INT / REF / DEX / TECH / COOL / WILL / LUCK / MOVE / BODY / EMP)</h2>
+        <div id="statGrid" class="stat-grid"></div>
+      </section>
+
+      <!-- Weapons & Attacks -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Weapons &amp; Firefights</span>
+          <div style="display:flex;gap:6px;" class="no-print">
+            <select id="addWeaponSelect" class="select" style="width:auto;padding:4px 8px;font-size:0.76rem;"></select>
+            <button id="addWeaponBtn" type="button" class="btn btn-sm">+ Add</button>
+          </div>
+        </h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Weapon</th>
+              <th>Skill Base</th>
+              <th>Damage</th>
+              <th>ROF / Mag</th>
+              <th class="no-print" style="text-align:right;">Fire</th>
+            </tr>
+          </thead>
+          <tbody id="weaponsBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Key Combat & Street Skills -->
+      <section class="panel">
+        <h2 class="panel-title">Key Combat &amp; Street Skills (Skill Base = STAT + Level)</h2>
+        <div id="skillsGrid" class="skills-grid"></div>
+      </section>
+
+      <!-- Cyberware & Street Hooks -->
+      <div class="two-col">
+        <section class="panel">
+          <h2 class="panel-title">Cyberware &amp; Role Ability</h2>
+          <div id="roleAbilityBox" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:var(--pink-soft);border:1px solid rgba(255,42,109,0.35);font-size:0.82rem;"></div>
+          <div id="chromeList" class="chrome-list"></div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Street Hooks &amp; GM Notes</h2>
+          <div class="field">
+            <label for="npcStyle">Style &amp; Cyber-Look</label>
+            <input id="npcStyle" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcHustle">Hustle / Motivation</label>
+            <input id="npcHustle" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcLoot">Loot &amp; Eddies</label>
+            <input id="npcLoot" type="text" class="input">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="npcNotes">GM Notes</label>
+            <textarea id="npcNotes" class="textarea" placeholder="Tactics, backup squad, Net architecture, bounty..."></textarea>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "cpred_npc_roster_v1";
+
+  const TIERS = {
+    mook:       { label: "Mook",       statMin: 3, statMax: 6,  sp: 7,  armor: "Kevlar (SP 7)",        skillBase: 10, chromeCount: 1, eb: [20, 80] },
+    lieutenant: { label: "Lieutenant", statMin: 5, statMax: 7,  sp: 11, armor: "Light Armorjack (SP 11)", skillBase: 13, chromeCount: 3, eb: [100, 350] },
+    miniboss:   { label: "Mini-Boss",  statMin: 6, statMax: 8,  sp: 12, armor: "Medium Armorjack (SP 12)", skillBase: 15, chromeCount: 5, eb: [400, 900] },
+    boss:       { label: "Boss",       statMin: 7, statMax: 9,  sp: 13, armor: "Heavy Armorjack (SP 13)", skillBase: 17, chromeCount: 7, eb: [1000, 3000] }
+  };
+
+  const FACTIONS = [
+    "Maelstrom", "Tyger Claws", "Valentinos", "6th Street", "Voodoo Boys",
+    "Arasaka Security", "Militech Ops", "NCPD / MaxTac", "Trauma Team", "Independent Edgerunner"
+  ];
+
+  const HANDLES = [
+    "Razor", "Kestrel", "Vex", "Chrome-Jaw", "Sable", "Jinx", "Mantis", "Nyx",
+    "Kuro", "Dante", "Valkyrie", "Zero", "Sparks", "Tango", "Hex", "Riot"
+  ];
+
+  const ROLES = [
+    { id: "ganger", name: "Booster Ganger", roleAbility: "Street Tough (Intimidation & Ambush)", weapons: ["heavy_pistol", "medium_melee"], skills: ["Handgun", "Melee Weapon", "Brawling", "Evasion", "Perception", "Athletics", "Streetwise"] },
+    { id: "solo", name: "Solo / Hitman", roleAbility: "Combat Awareness (Rank 4–6: +Init / +Precision / +Damage)", weapons: ["assault_rifle", "very_heavy_pistol", "heavy_melee"], skills: ["Shoulder Arms", "Handgun", "Melee Weapon", "Evasion", "Athletics", "Perception", "Stealth", "Tactics"] },
+    { id: "netrunner", name: "Netrunner", roleAbility: "Interface (Rank 4–6: 3 NET Actions / Turn)", weapons: ["smg", "light_melee"], skills: ["Handgun", "Evasion", "Electronics/Security", "Cybertech", "Perception", "Stealth", "Concentration"] },
+    { id: "security", name: "Corpo Security", roleAbility: "Backup / Tactical Comms (Can call squad response)", weapons: ["assault_rifle", "shotgun"], skills: ["Shoulder Arms", "Handgun", "Evasion", "Perception", "Tactics", "Interrogation", "Resist Torture/Drugs"] },
+    { id: "nomad", name: "Road Nomad", roleAbility: "Moto (Skilled combat driver & vehicle gunner)", weapons: ["shotgun", "heavy_pistol"], skills: ["Shoulder Arms", "Handgun", "Drive Land Vehicle", "Evasion", "Perception", "Wilderness Survival", "Basic Tech"] },
+    { id: "fixer", name: "Fixer / Exec", roleAbility: "Operator / Teamwork (Always has leverage & bodyguards)", weapons: ["very_heavy_pistol"], skills: ["Handgun", "Evasion", "Persuasion", "Streetwise", "Trading", "Human Perception", "Bribery"] },
+    { id: "tech", name: "Pyro / Tech", roleAbility: "Maker / Field Expertise (Upgraded gear & explosives)", weapons: ["grenade_launcher", "smg"], skills: ["Heavy Weapons", "Handgun", "Basic Tech", "Cybertech", "Evasion", "Perception", "Demolitions"] },
+    { id: "psycho", name: "Cyberpsycho", roleAbility: "Full-Borg Frenzy (Ignores Seriously Wounded penalty until 0 HP)", weapons: ["heavy_melee", "shotgun", "very_heavy_pistol"], skills: ["Melee Weapon", "Shoulder Arms", "Brawling", "Evasion", "Athletics", "Perception", "Resist Torture/Drugs"] }
+  ];
+
+  const WEAPONS_CATALOG = [
+    { id: "heavy_pistol", name: "Heavy Pistol", skill: "Handgun", dmg: "3d6", rof: 2, mag: 8 },
+    { id: "very_heavy_pistol", name: "Very Heavy Pistol", skill: "Handgun", dmg: "4d6", rof: 1, mag: 8 },
+    { id: "smg", name: "SMG", skill: "Handgun", dmg: "2d6", rof: 1, mag: 30 },
+    { id: "heavy_smg", name: "Heavy SMG", skill: "Handgun", dmg: "3d6", rof: 1, mag: 40 },
+    { id: "shotgun", name: "Shotgun", skill: "Shoulder Arms", dmg: "5d6", rof: 1, mag: 4 },
+    { id: "assault_rifle", name: "Assault Rifle", skill: "Shoulder Arms", dmg: "5d6", rof: 1, mag: 25 },
+    { id: "sniper_rifle", name: "Sniper Rifle", skill: "Shoulder Arms", dmg: "5d6", rof: 1, mag: 4 },
+    { id: "grenade_launcher", name: "Grenade Launcher", skill: "Heavy Weapons", dmg: "6d6", rof: 1, mag: 2 },
+    { id: "light_melee", name: "Combat Knife", skill: "Melee Weapon", dmg: "1d6", rof: 2, mag: 0 },
+    { id: "medium_melee", name: "Rippers / Machete", skill: "Melee Weapon", dmg: "2d6", rof: 2, mag: 0 },
+    { id: "heavy_melee", name: "Katana / Wolvers", skill: "Melee Weapon", dmg: "3d6", rof: 2, mag: 0 },
+    { id: "vheavy_melee", name: "Kendachi Mono-Three", skill: "Melee Weapon", dmg: "4d6", rof: 1, mag: 0 }
+  ];
+
+  const CHROME_POOL = [
+    "Neural Link + Interface Plugs", "Cybereye (Low Light / Targeting Scope)", "Kerenzikov (+2 Init)",
+    "Subdermal Armor (SP 11)", "Sandevistan (+3 Init, 1 min)", "Cyberarm w/ Pop-Up Melee",
+    "Smartgun Link (+1 Attack)", "Nasal Filters", "Toxin Binders", "Reflex Co-Processor",
+    "Cyberlegs (Jump Boosters)", "Internal Agent", "Grafted Muscle & Bone Lace"
+  ];
+
+  const SKILL_STAT_MAP = {
+    "Handgun": "REF", "Shoulder Arms": "REF", "Heavy Weapons": "REF", "Melee Weapon": "DEX",
+    "Brawling": "DEX", "Evasion": "DEX", "Athletics": "DEX", "Stealth": "DEX",
+    "Perception": "INT", "Tactics": "INT", "Electronics/Security": "TECH", "Cybertech": "TECH",
+    "Basic Tech": "TECH", "Demolitions": "TECH", "Streetwise": "COOL", "Persuasion": "COOL",
+    "Trading": "COOL", "Bribery": "COOL", "Interrogation": "COOL", "Human Perception": "EMP",
+    "Concentration": "WILL", "Resist Torture/Drugs": "WILL", "Drive Land Vehicle": "REF", "Wilderness Survival": "INT"
+  };
+
+  const PRESETS = [
+    { label: "Booster Ganger", tier: "mook", role: "ganger", faction: "Maelstrom" },
+    { label: "Bodyguard", tier: "mook", role: "security", faction: "Independent Edgerunner" },
+    { label: "Corpo Sec Ops", tier: "lieutenant", role: "security", faction: "Arasaka Security" },
+    { label: "Netrunner", tier: "lieutenant", role: "netrunner", faction: "Voodoo Boys" },
+    { label: "Road Nomad", tier: "lieutenant", role: "nomad", faction: "6th Street" },
+    { label: "Fixer / Exec", tier: "lieutenant", role: "fixer", faction: "Tyger Claws" },
+    { label: "Solo Hitman", tier: "miniboss", role: "solo", faction: "Militech Ops" },
+    { label: "Pyro Tech", tier: "miniboss", role: "tech", faction: "Maelstrom" },
+    { label: "MaxTac Officer", tier: "boss", role: "solo", faction: "NCPD / MaxTac" },
+    { label: "Cyberpsycho", tier: "boss", role: "psycho", faction: "Maelstrom" }
+  ];
+
+  const STYLES = [
+    "Neon-stitched synthleather jacket, glowing optic implant, mirrored shades.",
+    "Matte-black tactical vest, chrome jawline, corporate barcode tattoo.",
+    "Scuffed nomad duster, grease-stained cyberhand, bandana over face.",
+    "Sharp high-fashion armored suit, gold-plated knuckles, cold smile."
+  ];
+
+  const HUSTLES = [
+    "Holding a Combat Zone block for their crew's next shipment.",
+    "Hired to silence a witness before the NCPD arrives.",
+    "Hunting a rogue Netrunner with a stolen Arasaka data shard.",
+    "Collecting overdue protection eddies from local Ripperdocs."
+  ];
+
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let state = { npc: null, roster: [] };
+  function loadRoster() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); state.roster = raw ? JSON.parse(raw) : []; if (!Array.isArray(state.roster)) state.roster = []; }
+    catch { state.roster = []; }
+  }
+  function saveRoster() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.roster)); } catch {} }
+
+  function calcHpMax(body, will) {
+    return 10 + 5 * Math.ceil((body + will) / 2);
+  }
+
+  function generateNpc(opts) {
+    const o = opts || {};
+    const tierKey = TIERS[o.tier] ? o.tier : "lieutenant";
+    const t = TIERS[tierKey];
+    const role = o.role && o.role !== "any" ? (ROLES.find((r) => r.id === o.role) || pick(ROLES)) : pick(ROLES);
+    const faction = o.faction && o.faction !== "any" ? o.faction : pick(FACTIONS);
+
+    const stats = {};
+    ["INT", "REF", "DEX", "TECH", "COOL", "WILL", "LUCK", "MOVE", "BODY", "EMP"].forEach((k) => {
+      stats[k] = clamp(rand(t.statMin, t.statMax), 2, 10);
+    });
+    if (role.id === "solo" || role.id === "psycho") {
+      stats.REF = clamp(stats.REF + 1, 2, 10);
+      stats.BODY = clamp(stats.BODY + 2, 2, 12);
+    }
+    if (role.id === "psycho") stats.EMP = rand(1, 2);
+
+    const hpMax = calcHpMax(stats.BODY, stats.WILL);
+
+    const skills = {};
+    role.skills.forEach((skName) => {
+      skills[skName] = clamp(t.skillBase + rand(-1, 1), 6, 18);
+    });
+
+    const weapons = role.weapons.map((wId) => {
+      const w = WEAPONS_CATALOG.find((x) => x.id === wId) || WEAPONS_CATALOG[0];
+      return { ...w, ammo: w.mag };
+    });
+
+    const chromePool = [...CHROME_POOL];
+    const chrome = [];
+    for (let i = 0; i < t.chromeCount && chromePool.length; i++) {
+      const idx = rand(0, chromePool.length - 1);
+      chrome.push(chromePool[idx]);
+      chromePool.splice(idx, 1);
+    }
+
+    const eb = rand(t.eb[0], t.eb[1]);
+
+    return {
+      id: "cp_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      handle: pick(HANDLES),
+      role: role.name,
+      roleAbility: role.roleAbility,
+      faction,
+      tier: tierKey,
+      stats,
+      hp: hpMax,
+      hpMax,
+      headSp: t.sp,
+      headSpMax: t.sp,
+      bodySp: t.sp,
+      bodySpMax: t.sp,
+      armorName: t.armor,
+      weapons,
+      skills,
+      chrome,
+      style: pick(STYLES),
+      hustle: pick(HUSTLES),
+      loot: `${eb} eb, Agent, spare ammo, synthcoke / stim`,
+      notes: ""
+    };
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  function initSelects() {
+    $("genRole").innerHTML = '<option value="any">Any Role</option>' + ROLES.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
+    $("genFaction").innerHTML = '<option value="any">Any Gang / Corp</option>' + FACTIONS.map((f) => `<option value="${f}">${f}</option>`).join("");
+    $("addWeaponSelect").innerHTML = WEAPONS_CATALOG.map((w) => `<option value="${w.id}">${w.name} (${w.dmg})</option>`).join("");
+
+    const pg = $("presetGrid");
+    pg.replaceChildren();
+    PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "preset-btn"; btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        state.npc = generateNpc({ tier: p.tier, role: p.role, faction: p.faction });
+        renderSheet();
+      });
+      pg.appendChild(btn);
+    });
+  }
+
+  function isSeriouslyWounded(npc) {
+    return npc.hp <= Math.ceil(npc.hpMax / 2) && npc.hp > 0;
+  }
+
+  function rollExplodingD10(label, baseVal) {
+    const npc = state.npc;
+    const woundPen = isSeriouslyWounded(npc) ? -2 : 0;
+    const first = rand(1, 10);
+    let extra = 0;
+    let badge = "";
+    if (first === 10) {
+      extra = rand(1, 10);
+      badge = `<span class="badge-crit">CRIT 10! (+${extra})</span>`;
+    } else if (first === 1) {
+      extra = -rand(1, 10);
+      badge = `<span class="badge-fumble">FUMBLE 1! (${extra})</span>`;
+    }
+    const total = (baseVal || 0) + first + extra + woundPen;
+    const penStr = woundPen ? ` -2(Wounded)` : "";
+    $("rollResult").innerHTML = `<strong>${escapeHtml(label)}</strong>: Base ${baseVal || 0} + [${first}]${penStr} = <strong style="color:var(--cyan);font-size:1.02rem;">${total}</strong> ${badge}`;
+  }
+
+  function rollWeaponDamage(w) {
+    const count = parseInt(String(w.dmg).split("d")[0], 10) || 3;
+    const rolls = [];
+    let sum = 0;
+    let sixes = 0;
+    for (let i = 0; i < count; i++) {
+      const r = rand(1, 6);
+      rolls.push(r);
+      sum += r;
+      if (r === 6) sixes++;
+    }
+    const critHtml = sixes >= 2 ? '<span class="badge-crit">CRITICAL INJURY! (+5 Bonus Dmg)</span>' : "";
+    $("rollResult").innerHTML = `<strong>${escapeHtml(w.name)} Damage</strong> (${w.dmg}): [${rolls.join(", ")}] = <strong style="color:var(--yellow);font-size:1.05rem;">${sum}</strong> ${critHtml}`;
+  }
+
+  function renderDerivedAndVitals() {
+    const npc = state.npc;
+    const sw = Math.ceil(npc.hpMax / 2);
+    const wounded = isSeriouslyWounded(npc);
+    const mortally = npc.hp <= 0;
+    $("derivedStrip").innerHTML = `
+      <span class="derived-pill">Seriously Wounded<strong>≤ ${sw} HP</strong></span>
+      <span class="derived-pill">Death Save<strong>&lt; ${npc.stats.BODY}</strong></span>
+      <span class="derived-pill">MOVE<strong>${npc.stats.MOVE} (x2m)</strong></span>
+      <span class="derived-pill">Init Base<strong>+${npc.stats.REF}</strong></span>
+      ${mortally ? '<span class="badge-fumble">MORTALLY WOUNDED (Death Saves!)</span>' : wounded ? '<span class="badge-wound">SERIOUSLY WOUNDED (-2 to all checks)</span>' : ""}
+    `;
+
+    $("hpCurrent").value = npc.hp;
+    $("hpMax").value = npc.hpMax;
+    $("hpBar").style.width = `${clamp((npc.hp / Math.max(1, npc.hpMax)) * 100, 0, 100)}%`;
+    $("headSpVal").textContent = `${npc.headSp} / ${npc.headSpMax}`;
+    $("bodySpVal").textContent = `${npc.bodySp} / ${npc.bodySpMax}`;
+    $("npcArmorName").value = npc.armorName || "";
+    $("woundStatus").innerHTML = mortally
+      ? '<strong style="color:var(--pink);">MORTALLY WOUNDED (-4, Death Save each turn)</strong>'
+      : wounded
+      ? '<strong style="color:#ff85ad;">Seriously Wounded (-2 to all actions)</strong>'
+      : '<span style="color:var(--cyan);">Operational</span>';
+  }
+
+  function renderStats() {
+    const npc = state.npc;
+    const grid = $("statGrid");
+    grid.replaceChildren();
+    ["INT", "REF", "DEX", "TECH", "COOL", "WILL", "LUCK", "MOVE", "BODY", "EMP"].forEach((k) => {
+      const card = document.createElement("div");
+      card.className = "stat-card";
+      const nm = document.createElement("div");
+      nm.className = "stat-name"; nm.textContent = k;
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "1"; inp.max = "15";
+      inp.className = "input stat-input"; inp.value = npc.stats[k];
+      inp.addEventListener("change", () => {
+        npc.stats[k] = clamp(parseInt(inp.value, 10) || 5, 1, 15);
+        if (k === "BODY" || k === "WILL") {
+          npc.hpMax = calcHpMax(npc.stats.BODY, npc.stats.WILL);
+          npc.hp = Math.min(npc.hp, npc.hpMax);
+        }
+        renderDerivedAndVitals();
+      });
+      card.append(nm, inp);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderWeapons() {
+    const npc = state.npc;
+    const tbody = $("weaponsBody");
+    tbody.replaceChildren();
+    if (!npc.weapons.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-hint">No weapons equipped.</td></tr>';
+      return;
+    }
+
+    npc.weapons.forEach((w, idx) => {
+      const base = npc.skills[w.skill] || (npc.stats.REF + 6);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(w.name)}</strong> <span style="color:var(--text-dim);font-size:0.74rem;">(${escapeHtml(w.skill)})</span></td>
+        <td><strong style="color:var(--cyan);font-family:var(--font-mono);">+${base}</strong></td>
+        <td><strong style="color:var(--yellow);">${escapeHtml(w.dmg)}</strong></td>
+        <td style="color:var(--text-muted);font-size:0.78rem;">ROF ${w.rof}${w.mag ? ` • Ammo ${w.ammo}/${w.mag}` : " • Melee"}</td>
+      `;
+
+      const tdAct = document.createElement("td");
+      tdAct.className = "no-print"; tdAct.style.textAlign = "right";
+
+      const atkBtn = document.createElement("button");
+      atkBtn.type = "button"; atkBtn.className = "btn btn-xs btn-primary"; atkBtn.textContent = "🎯 Attack";
+      atkBtn.addEventListener("click", () => {
+        if (w.mag && w.ammo > 0) { w.ammo--; renderWeapons(); }
+        rollExplodingD10(`${w.name} Attack`, base);
+      });
+
+      const dmgBtn = document.createElement("button");
+      dmgBtn.type = "button"; dmgBtn.className = "btn btn-xs btn-cyan"; dmgBtn.style.marginLeft = "4px"; dmgBtn.textContent = "💥 Dmg";
+      dmgBtn.addEventListener("click", () => rollWeaponDamage(w));
+
+      if (w.mag) {
+        const rldBtn = document.createElement("button");
+        rldBtn.type = "button"; rldBtn.className = "btn btn-xs"; rldBtn.style.marginLeft = "4px"; rldBtn.textContent = "↻";
+        rldBtn.title = "Reload";
+        rldBtn.addEventListener("click", () => { w.ammo = w.mag; renderWeapons(); });
+        tdAct.append(atkBtn, dmgBtn, rldBtn);
+      } else {
+        tdAct.append(atkBtn, dmgBtn);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn btn-xs btn-danger"; delBtn.style.marginLeft = "4px"; delBtn.textContent = "✕";
+      delBtn.addEventListener("click", () => { npc.weapons.splice(idx, 1); renderWeapons(); });
+      tdAct.appendChild(delBtn);
+
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSkills() {
+    const npc = state.npc;
+    const grid = $("skillsGrid");
+    grid.replaceChildren();
+
+    Object.keys(npc.skills).forEach((skName) => {
+      const val = npc.skills[skName];
+      const row = document.createElement("div");
+      row.className = "skill-row";
+      row.innerHTML = `<div><span class="skill-name">${escapeHtml(skName)}</span><span class="skill-stat">${SKILL_STAT_MAP[skName] || ""}</span></div>`;
+
+      const right = document.createElement("div");
+      right.className = "skill-right";
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "1"; inp.max = "25";
+      inp.className = "input skill-val"; inp.value = val;
+      inp.addEventListener("change", () => {
+        npc.skills[skName] = clamp(parseInt(inp.value, 10) || 10, 1, 25);
+        renderWeapons();
+      });
+
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-xs no-print"; btn.textContent = "🎲";
+      btn.addEventListener("click", () => rollExplodingD10(skName, npc.skills[skName]));
+
+      right.append(inp, btn);
+      row.appendChild(right);
+      grid.appendChild(row);
+    });
+  }
+
+  function renderChrome() {
+    const npc = state.npc;
+    $("roleAbilityBox").innerHTML = `<strong style="color:var(--pink);">Role Ability:</strong> ${escapeHtml(npc.roleAbility || "Street Operative")}`;
+    const list = $("chromeList");
+    list.replaceChildren();
+    (npc.chrome || []).forEach((c) => {
+      const chip = document.createElement("span");
+      chip.className = "chrome-chip";
+      chip.textContent = c;
+      list.appendChild(chip);
+    });
+  }
+
+  function renderRoster() {
+    const q = ($("rosterSearch").value || "").trim().toLowerCase();
+    const list = $("rosterList");
+    list.replaceChildren();
+    $("rosterCount").textContent = String(state.roster.length);
+
+    const filtered = state.roster.filter((item) => !q || `${item.handle} ${item.role} ${item.faction} ${item.tier}`.toLowerCase().includes(q));
+    if (!filtered.length) {
+      list.innerHTML = `<p class="empty-hint">${state.roster.length ? "No matching NPCs." : "No saved NPCs yet."}</p>`;
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "roster-item" + (state.npc && state.npc.id === item.id ? " active" : "");
+      const meta = document.createElement("div");
+      meta.className = "roster-meta";
+      meta.innerHTML = `<div class="roster-name">${escapeHtml(item.handle)}</div><div class="roster-sub">${escapeHtml(item.role)} • ${escapeHtml(item.faction)} • HP ${item.hp}/${item.hpMax}</div>`;
+      row.addEventListener("click", () => { state.npc = JSON.parse(JSON.stringify(item)); renderSheet(); renderRoster(); });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-xs btn-danger"; del.textContent = "✕";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.roster = state.roster.filter((x) => x.id !== item.id);
+        saveRoster(); renderRoster();
+      });
+      row.append(meta, del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderSheet() {
+    const npc = state.npc;
+    $("npcHandle").value = npc.handle || "";
+    $("npcRole").value = npc.role || "";
+    $("npcFaction").value = npc.faction || "";
+    $("npcTier").value = npc.tier || "lieutenant";
+    $("npcStyle").value = npc.style || "";
+    $("npcHustle").value = npc.hustle || "";
+    $("npcLoot").value = npc.loot || "";
+    $("npcNotes").value = npc.notes || "";
+
+    renderDerivedAndVitals();
+    renderStats();
+    renderWeapons();
+    renderSkills();
+    renderChrome();
+  }
+
+  function bindEvents() {
+    $("quickRollNpcBtn").addEventListener("click", () => {
+      state.npc = generateNpc({ tier: $("genTier").value });
+      renderSheet(); renderRoster();
+    });
+    $("generateCustomBtn").addEventListener("click", () => {
+      state.npc = generateNpc({ tier: $("genTier").value, role: $("genRole").value, faction: $("genFaction").value });
+      renderSheet(); renderRoster();
+    });
+    $("saveNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      const idx = state.roster.findIndex((x) => x.id === copy.id);
+      if (idx >= 0) state.roster[idx] = copy; else state.roster.unshift(copy);
+      saveRoster(); renderRoster();
+      $("rollResult").innerHTML = `Saved <strong>${escapeHtml(copy.handle)}</strong> to local Night City roster.`;
+    });
+    $("duplicateNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      copy.id = "cp_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      copy.handle = `${copy.handle} #2`;
+      copy.hp = copy.hpMax; copy.headSp = copy.headSpMax; copy.bodySp = copy.bodySpMax;
+      state.npc = copy;
+      state.roster.unshift(JSON.parse(JSON.stringify(copy)));
+      saveRoster(); renderSheet(); renderRoster();
+    });
+    $("printBtn").addEventListener("click", () => window.print());
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.npc, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${(state.npc.handle || "cyberpunk_npc").replace(/[^a-z0-9_-]/gi, "_")}.json`;
+      a.click(); URL.revokeObjectURL(url);
+    });
+    $("importJsonBtn").addEventListener("click", () => $("importFileInput").click());
+    $("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || !parsed.stats) throw new Error("Invalid");
+          state.npc = parsed; renderSheet();
+        } catch { $("rollResult").innerHTML = '<span class="badge-fumble">Invalid JSON file.</span>'; }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+
+    $("npcHandle").addEventListener("input", (e) => { state.npc.handle = e.target.value; });
+    $("npcRole").addEventListener("input", (e) => { state.npc.role = e.target.value; });
+    $("npcFaction").addEventListener("input", (e) => { state.npc.faction = e.target.value; });
+    $("npcTier").addEventListener("change", (e) => { state.npc.tier = e.target.value; });
+    $("npcArmorName").addEventListener("input", (e) => { state.npc.armorName = e.target.value; });
+    $("npcStyle").addEventListener("input", (e) => { state.npc.style = e.target.value; });
+    $("npcHustle").addEventListener("input", (e) => { state.npc.hustle = e.target.value; });
+    $("npcLoot").addEventListener("input", (e) => { state.npc.loot = e.target.value; });
+    $("npcNotes").addEventListener("input", (e) => { state.npc.notes = e.target.value; });
+
+    $("hpCurrent").addEventListener("change", (e) => { state.npc.hp = clamp(parseInt(e.target.value, 10) || 0, 0, 999); renderDerivedAndVitals(); });
+    $("hpMax").addEventListener("change", (e) => { state.npc.hpMax = clamp(parseInt(e.target.value, 10) || 1, 1, 999); renderDerivedAndVitals(); });
+    document.querySelectorAll("[data-hp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.hp;
+        state.npc.hp = d === "full" ? state.npc.hpMax : clamp(state.npc.hp + parseInt(d, 10), 0, state.npc.hpMax);
+        renderDerivedAndVitals();
+      });
+    });
+
+    $("ablateHeadBtn").addEventListener("click", () => { state.npc.headSp = Math.max(0, state.npc.headSp - 1); renderDerivedAndVitals(); });
+    $("ablateBodyBtn").addEventListener("click", () => { state.npc.bodySp = Math.max(0, state.npc.bodySp - 1); renderDerivedAndVitals(); });
+    $("repairArmorBtn").addEventListener("click", () => { state.npc.headSp = state.npc.headSpMax; state.npc.bodySp = state.npc.bodySpMax; renderDerivedAndVitals(); });
+
+    $("rollInitBtn").addEventListener("click", () => rollExplodingD10("Initiative", state.npc.stats.REF));
+    $("rollDeathSaveBtn").addEventListener("click", () => {
+      const r = rand(1, 10);
+      const pass = r < state.npc.stats.BODY;
+      $("rollResult").innerHTML = `<strong>Death Save</strong> (need &lt; ${state.npc.stats.BODY}): rolled <strong>${r}</strong> ${pass ? '<span class="badge-crit">SURVIVES</span>' : '<span class="badge-fumble">FLATLINED!</span>'}`;
+    });
+    $("rollFreeD10Btn").addEventListener("click", () => rollExplodingD10("Open 1d10 Roll", 0));
+
+    $("addWeaponBtn").addEventListener("click", () => {
+      const w = WEAPONS_CATALOG.find((x) => x.id === $("addWeaponSelect").value);
+      if (w) { state.npc.weapons.push({ ...w, ammo: w.mag }); renderWeapons(); }
+    });
+    $("rosterSearch").addEventListener("input", renderRoster);
+  }
+
+  loadRoster();
+  initSelects();
+  state.npc = state.roster.length ? JSON.parse(JSON.stringify(state.roster[0])) : generateNpc({ tier: "lieutenant", role: "solo" });
+  renderSheet();
+  renderRoster();
+  bindEvents();
+})();
+</script>
+
+<!-- RPG_HUB_WELCOME_START -->
+<style>
+#welcomeOverlay.hub-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(7, 9, 14, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#welcomeOverlay.hub-welcome-overlay.hidden { display: none !important; }
+.hub-w-card {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #131722;
+  color: #eef2f8;
+  border: 1px solid #2a344d;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+.hub-w-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, #ff2a6d, #05d9e8);
+}
+.hub-w-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.hub-w-sub {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: #9aa8c4;
+}
+.hub-w-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.hub-w-tab {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.hub-w-tab strong {
+  color: #05d9e8;
+}
+.hub-w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff2a6d, #05d9e8);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.hub-w-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+@media print {
+  #welcomeOverlay.hub-welcome-overlay { display: none !important; }
+}
+</style>
+<div id="welcomeOverlay" class="hub-welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="hubWelcomeTitle">
+  <div class="hub-w-card">
+    <h1 id="hubWelcomeTitle" class="hub-w-title">⚡ Cyberpunk RED NPC Studio</h1>
+    <p class="hub-w-sub">Night City Mook, Lieutenant & Boss Generator — v1.0.1</p>
+    <div class="hub-w-tabs">
+      <div class="hub-w-tab"><strong>🌆 4 Threat Tiers & 10 Archetypes</strong> — Generate Mooks, Lieutenants, Mini-Bosses, and Cyberpsychos across Night City gangs and megacorps.</div>
+      <div class="hub-w-tab"><strong>🛡 Head & Body SP Ablation</strong> — Track Head/Body SP with one-click -1 Ablate and Repair buttons, plus Seriously Wounded (-2) auto-detection.</div>
+      <div class="hub-w-tab"><strong>💥 Exploding 1d10 & Critical Injuries</strong> — Exploding 10s, imploding 1s, weapon ammo tracking, Death Saves, and automatic 2+ sixes Critical Injury detection.</div>
+      <div class="hub-w-tab"><strong>💾 Local Roster & Print</strong> — Save NPCs locally, duplicate squads with one click, print stat sheets, and export/import JSON.</div>
+    </div>
+    <button type="button" id="welcomeStartBtn" class="hub-w-btn">&#9654; Get Started</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov = document.getElementById('welcomeOverlay');
+  if (!ov) return;
+  function closeOv(){ ov.style.display = 'none'; ov.classList.add('hidden'); }
+  var btn = document.getElementById('welcomeStartBtn');
+  if (btn) btn.addEventListener('click', closeOv);
+  ov.addEventListener('click', function(e){ if (e.target === ov) closeOv(); });
+  document.addEventListener('keydown', function onEsc(e){
+    if (e.key === 'Escape' && !ov.classList.contains('hidden')) {
+      closeOv();
+      document.removeEventListener('keydown', onEsc);
+    }
+  });
+})();
+</script>
+<!-- RPG_HUB_WELCOME_END -->
+</body>
+</html>

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dune: Imperium (2d20) — NPC Studio &amp; Generator</title>
+<style>
+:root {
+  --bg: #110e0a;
+  --bg-panel: #1a150f;
+  --bg-card: #231c14;
+  --bg-input: #14100b;
+  --border: #3d3020;
+  --border-strong: #5e4930;
+  --text: #f7efe4;
+  --text-muted: #bda991;
+  --text-dim: #85725c;
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.18);
+  --gold: #f59e0b;
+  --spice: #38bdf8;
+  --crimson: #ef4444;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); line-height: 1.45;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(17, 14, 10, 0.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border); padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.5);
+  color: var(--gold); font-size: 1.2rem;
+}
+.brand h1 { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.15; letter-spacing: 0.02em; }
+.brand span { font-size: 0.76rem; color: var(--text-muted); }
+
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+}
+.btn:hover { background: #2f251a; border-color: var(--gold); }
+.btn-primary { background: var(--amber); border-color: var(--amber); color: #160e04; font-weight: 700; }
+.btn-primary:hover { filter: brightness(1.1); background: var(--amber); }
+.btn-spice { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+.btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+.btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+.btn-xs { padding: 2px 7px; font-size: 0.72rem; }
+
+.layout {
+  max-width: 1420px; margin: 0 auto; padding: 18px 20px 40px;
+  display: grid; grid-template-columns: 315px 1fr; gap: 18px; align-items: start;
+}
+.sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 74px; }
+
+.panel {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 15px;
+}
+.panel-title {
+  margin: 0 0 12px; font-family: var(--font-serif); font-size: 0.98rem; color: var(--gold);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.input, .select, .textarea {
+  width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-input);
+  color: var(--text); font-size: 0.85rem;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--gold); }
+.textarea { resize: vertical; min-height: 68px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.preset-btn {
+  padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-muted); font-size: 0.74rem;
+  font-weight: 600; text-align: left; cursor: pointer; transition: all 0.14s ease;
+}
+.preset-btn:hover { color: var(--text); border-color: var(--gold); background: var(--amber-soft); }
+
+.roster-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.roster-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer;
+}
+.roster-item:hover { border-color: var(--border-strong); }
+.roster-item.active { border-color: var(--gold); background: var(--amber-soft); }
+.roster-meta { min-width: 0; }
+.roster-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roster-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sheet { display: flex; flex-direction: column; gap: 16px; }
+
+/* 2d20 Dice Bar */
+.dice-bar {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 15px; border-radius: var(--radius); background: #17120c; border: 1px solid var(--border-strong);
+}
+.dice-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dice-controls .select { width: auto; padding: 5px 8px; font-size: 0.8rem; }
+.roll-result { font-size: 0.86rem; font-weight: 600; }
+.badge-succ { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--amber); color: #160d03; font-weight: 800; font-size: 0.76rem; margin-left: 6px; }
+.badge-comp { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--crimson); color: #fff; font-weight: 800; font-size: 0.76rem; margin-left: 6px; }
+
+.sheet-banner {
+  background: linear-gradient(135deg, #24190d 0%, #1c150f 65%, #161820 100%);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.sheet-banner::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--spice));
+}
+
+.identity-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.name-input { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; padding: 6px 10px; }
+
+.derived-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.derived-pill {
+  padding: 5px 11px; border-radius: 8px; background: rgba(17, 14, 10, 0.75);
+  border: 1px solid var(--border); font-size: 0.79rem;
+}
+.derived-pill strong { color: var(--gold); margin-left: 4px; }
+
+/* 5-col Grids for Drives & Skills */
+.five-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 8px; text-align: center;
+}
+.stat-card:hover { border-color: var(--gold); }
+.stat-name { font-family: var(--font-serif); font-size: 0.84rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.stat-input { width: 54px; text-align: center; font-size: 1.15rem; font-weight: 800; padding: 4px; margin-bottom: 6px; }
+.stat-sub { font-size: 0.7rem; color: var(--text-muted); min-height: 28px; }
+
+.conditions-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cond-chip {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-input); color: var(--text-muted); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+}
+.cond-chip.active { background: rgba(239, 68, 68, 0.18); border-color: var(--crimson); color: #fecaca; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.data-table th {
+  text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 7px 8px; border-bottom: 1px solid rgba(61, 48, 32, 0.6); vertical-align: middle; }
+
+.ability-list { display: flex; flex-direction: column; gap: 8px; }
+.ability-card { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border); }
+.ability-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.ability-name { font-weight: 700; font-size: 0.88rem; }
+.ability-desc { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.empty-hint { font-size: 0.8rem; color: var(--text-dim); font-style: italic; margin: 4px 0; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .identity-row { grid-template-columns: 1fr 1fr; }
+  .five-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .app-header, .sidebar, .dice-bar, .no-print, .btn { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .panel, .sheet-banner, .stat-card, .ability-card {
+    background: #fff !important; color: #111 !important; border-color: #92400e !important;
+  }
+  .input, .select, .textarea { border: none !important; background: transparent !important; color: #111 !important; padding: 0 !important; }
+  .panel-title, .stat-name, .derived-pill strong { color: #92400e !important; }
+  .text-muted, .ability-desc, .stat-sub { color: #444 !important; }
+}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">☀</div>
+      <div>
+        <h1>Dune: Imperium NPC Studio <span style="font-size:0.75rem;opacity:0.75;">v1.0.1</span></h1>
+        <span>2d20 System — Supporting &amp; Major NPC Generator • 2d20 Pool Roller</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="quickRollNpcBtn" type="button" class="btn btn-primary">🎲 Random NPC</button>
+      <button id="saveNpcBtn" type="button" class="btn btn-spice">💾 Save Roster</button>
+      <button id="duplicateNpcBtn" type="button" class="btn">📋 Duplicate</button>
+      <button id="printBtn" type="button" class="btn">🖨 Print</button>
+      <button id="exportJsonBtn" type="button" class="btn">⬇ Export</button>
+      <button id="importJsonBtn" type="button" class="btn">⬆ Import</button>
+      <input id="importFileInput" type="file" accept=".json" style="display:none">
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2 class="panel-title">Imperium NPC Generator</h2>
+
+        <div class="field">
+          <label>Quick Archetypes</label>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="genTier">NPC Tier</label>
+            <select id="genTier" class="select">
+              <option value="minor">Minor Supporting</option>
+              <option value="notable" selected>Notable Supporting</option>
+              <option value="major">Major NPC / Rival</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="genFaction">Faction</label>
+            <select id="genFaction" class="select"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="genArchetype">Role / Archetype</label>
+          <select id="genArchetype" class="select"></select>
+        </div>
+
+        <button id="generateCustomBtn" type="button" class="btn btn-primary" style="width:100%;">
+          🎲 Generate Custom NPC
+        </button>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Saved Roster</span>
+          <span id="rosterCount" style="font-size:0.74rem;color:var(--text-muted);font-family:var(--font-sans);">0</span>
+        </h2>
+        <div class="field">
+          <input id="rosterSearch" type="search" class="input" placeholder="Filter saved NPCs...">
+        </div>
+        <div id="rosterList" class="roster-list"></div>
+      </section>
+    </aside>
+
+    <main class="sheet">
+      <!-- 2d20 Pool Dice Roller -->
+      <section class="dice-bar" aria-label="Dune 2d20 Dice Roller">
+        <div class="dice-controls">
+          <strong style="font-size:0.76rem;color:var(--gold);text-transform:uppercase;">2d20 Test:</strong>
+          <select id="rollSkill" class="select"></select>
+          <span>+</span>
+          <select id="rollDrive" class="select"></select>
+          <select id="rollDiceCount" class="select">
+            <option value="2" selected>2d20</option>
+            <option value="3">3d20 (+1 Threat)</option>
+            <option value="4">4d20 (+2 Threat)</option>
+            <option value="5">5d20 (+3 Threat)</option>
+          </select>
+          <label style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="rollFocusCheck" type="checkbox" checked> Focus (Crit ≤ Skill)
+          </label>
+          <button id="roll2d20Btn" type="button" class="btn btn-sm btn-primary">🎲 Roll Pool</button>
+        </div>
+        <div id="rollResult" class="roll-result">Select a Skill + Drive and click Roll Pool (or click any Skill card below).</div>
+      </section>
+
+      <!-- Identity Banner -->
+      <section class="sheet-banner">
+        <div class="identity-row">
+          <div class="field" style="margin:0;">
+            <label for="npcName">NPC Name</label>
+            <input id="npcName" type="text" class="input name-input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcRole">Archetype / Role</label>
+            <input id="npcRole" type="text" class="input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcFaction">Faction / House</label>
+            <input id="npcFaction" type="text" class="input">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="npcTier">NPC Tier</label>
+            <select id="npcTier" class="select">
+              <option value="minor">Minor Supporting</option>
+              <option value="notable">Notable Supporting</option>
+              <option value="major">Major NPC / Rival</option>
+            </select>
+          </div>
+        </div>
+        <div id="derivedStrip" class="derived-strip"></div>
+      </section>
+
+      <!-- 5 Skills -->
+      <section class="panel">
+        <h2 class="panel-title">Skills &amp; Focuses</h2>
+        <div id="skillsGrid" class="five-grid"></div>
+      </section>
+
+      <!-- 5 Drives -->
+      <section class="panel">
+        <h2 class="panel-title">Drives &amp; Statements</h2>
+        <div id="drivesGrid" class="five-grid"></div>
+      </section>
+
+      <!-- Conflict Traits / Complications -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Active Conflict Traits &amp; Status</span>
+          <span style="font-size:0.74rem;color:var(--text-muted);font-family:var(--font-sans);">Click to toggle scene traits</span>
+        </h2>
+        <div id="conditionsRow" class="conditions-row"></div>
+      </section>
+
+      <!-- Assets -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>Assets (Tangible &amp; Intangible)</span>
+          <div style="display:flex;gap:6px;" class="no-print">
+            <select id="addAssetSelect" class="select" style="width:auto;padding:4px 8px;font-size:0.78rem;"></select>
+            <button id="addAssetBtn" type="button" class="btn btn-sm">+ Add</button>
+          </div>
+        </h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Type</th>
+              <th>Quality</th>
+              <th>Keywords / Effect</th>
+              <th class="no-print" style="text-align:right;">Remove</th>
+            </tr>
+          </thead>
+          <tbody id="assetsBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Talents & Roleplay Hooks -->
+      <div class="two-col">
+        <section class="panel">
+          <h2 class="panel-title">Talents &amp; Special Rules</h2>
+          <div id="talentsList" class="ability-list"></div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Imperium Hooks &amp; GM Notes</h2>
+          <div class="field">
+            <label for="npcTraits">Character Traits</label>
+            <input id="npcTraits" type="text" class="input" placeholder="e.g. Fremen, Stoic, Desert-born">
+          </div>
+          <div class="field">
+            <label for="npcAmbition">Ambition / Agenda</label>
+            <input id="npcAmbition" type="text" class="input">
+          </div>
+          <div class="field">
+            <label for="npcAppearance">Appearance &amp; Demeanor</label>
+            <input id="npcAppearance" type="text" class="input">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="npcNotes">GM Intrigue &amp; Conflict Notes</label>
+            <textarea id="npcNotes" class="textarea" placeholder="House allegiances, secrets, leverage, duel tactics..."></textarea>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "dune2d20_npc_roster_v1";
+
+  const SKILLS = ["Battle", "Communicate", "Discipline", "Move", "Understand"];
+  const DRIVES = ["Duty", "Faith", "Justice", "Power", "Truth"];
+
+  const FACTIONS = [
+    "House Atreides", "House Harkonnen", "House Corrino", "Bene Gesserit",
+    "Fremen Sietch", "Spacing Guild", "CHOAM", "Smugglers of Arrakis", "Minor House"
+  ];
+
+  const NAMES = [
+    "Farok", "Korba", "Liet", "Hawat", "Malky", "Irulan", "Stilgar", "Chani",
+    "Vance", "Kynes", "Tula", "Siona", "Nayla", "Odrade", "Teg", "Burzmali", "Zensunni", "Richese"
+  ];
+
+  const ARCHETYPES = [
+    { id: "trooper", name: "House Guard / Trooper", topSkills: ["Battle", "Move"], topDrive: "Duty", focuses: { Battle: "Short Blades, Shield Fighting", Move: "Unobtrusive" }, assets: ["kindjal", "shield"], talents: [{ name: "Shield Wall", desc: "Reduce difficulty of Battle defense tests by 1 while armed and shielded." }] },
+    { id: "fremen", name: "Fremen Fedaykin", topSkills: ["Battle", "Move"], topDrive: "Faith", focuses: { Battle: "Crysknife, Ambush", Move: "Desert Survival, Stealth" }, assets: ["crysknife", "stillsuit", "maula_pistol"], talents: [{ name: "Sandwalk", desc: "Moves across open desert without attracting sandworms; gains bonus Momentum on Stealth." }, { name: "Water Discipline", desc: "Ignores environmental Complications from heat and dehydration." }] },
+    { id: "bg", name: "Bene Gesserit Sister", topSkills: ["Communicate", "Discipline"], topDrive: "Truth", focuses: { Communicate: "The Voice, Persuasion", Discipline: "Prana-Bindu, Composure" }, assets: ["gom_jabbar", "spy_network"], talents: [{ name: "The Voice", desc: "Command a target with a Communicate test; target must obey a short imperative or spend Threat/Determination." }, { name: "Truthsayer", desc: "Automatically detects deliberate lies in conversation." }] },
+    { id: "mentat", name: "Mentat Advisor", topSkills: ["Understand", "Discipline"], topDrive: "Truth", focuses: { Understand: "Deduction, Strategy", Discipline: "Memory Palace" }, assets: ["sapho_juice", "blackmail_ledger"], talents: [{ name: "Mentat Computation", desc: "Spend 1 Threat/Momentum to ask the GM for a tactical weak point or hidden motive." }] },
+    { id: "suk", name: "Suk Doctor", topSkills: ["Understand", "Discipline"], topDrive: "Duty", focuses: { Understand: "Medicine, Poisons", Discipline: "Imperial Conditioning" }, assets: ["poison_snooper", "medkit"], talents: [{ name: "Imperial Conditioning", desc: "Cannot willingly take a human life; immune to coercion and mental torture." }] },
+    { id: "guild", name: "Spacing Guild Agent", topSkills: ["Communicate", "Understand"], topDrive: "Power", focuses: { Communicate: "Bargaining, Diplomacy", Understand: "Astrogation, Trade" }, assets: ["guild_favor", "poison_snooper"], talents: [{ name: "Guild Monopoly", desc: "Can restrict or expedite off-world transit as leverage in intrigue conflicts." }] },
+    { id: "sardaukar", name: "Sardaukar Bashar", topSkills: ["Battle", "Discipline"], topDrive: "Power", focuses: { Battle: "Short Blades, Tactics", Discipline: "Resolve" }, assets: ["sardaukar_blade", "shield"], talents: [{ name: "Salusa Secundus", desc: "Adds +1 bonus Momentum on successful Battle tests; ignores Fear Complications." }, { name: "Relentless", desc: "May take an extra offensive action in a Duel by spending 2 Threat." }] },
+    { id: "swordmaster", name: "Swordmaster of Ginaz", topSkills: ["Battle", "Move"], topDrive: "Justice", focuses: { Battle: "Duelling, Shield Fighting", Move: "Footwork" }, assets: ["dueling_blade", "shield"], talents: [{ name: "Master of the Blade", desc: "Re-roll 1d20 on any melee Battle test once per scene." }] },
+    { id: "smuggler", name: "Smuggler / Spice Runner", topSkills: ["Move", "Communicate"], topDrive: "Power", focuses: { Move: "Ornithopter Pilot, Stealth", Communicate: "Deception, Streetwise" }, assets: ["maula_pistol", "stillsuit", "spice_cache"], talents: [{ name: "Knows a Guy", desc: "Can acquire contraband or safe houses on Arrakis with minimal delay." }] },
+    { id: "noble", name: "House Noble / Envoy", topSkills: ["Communicate", "Discipline"], topDrive: "Power", focuses: { Communicate: "Diplomacy, Intrigue", Discipline: "Etiquette" }, assets: ["spy_network", "house_favor", "poison_snooper"], talents: [{ name: "Kanly Protocol", desc: "In Espionage or Intrigue conflicts, starts with 1 free Intangible Asset." }] }
+  ];
+
+  const ASSETS_CATALOG = [
+    { id: "crysknife", name: "Crysknife", type: "Tangible (Weapon)", quality: 2, notes: "Sacred Fremen blade; deadly in close duels" },
+    { id: "kindjal", name: "Kindjal / Short Blade", type: "Tangible (Weapon)", quality: 1, notes: "Standard slow-blade for shield combat" },
+    { id: "dueling_blade", name: "Ginaz Dueling Blade", type: "Tangible (Weapon)", quality: 2, notes: "Balanced masterwork blade" },
+    { id: "sardaukar_blade", name: "Sardaukar Long Blade", type: "Tangible (Weapon)", quality: 2, notes: "Imperial terror troop weapon" },
+    { id: "maula_pistol", name: "Maula Pistol", type: "Tangible (Weapon)", quality: 1, notes: "Spring-loaded dart pistol; ineffective vs shields" },
+    { id: "shield", name: "Personal Holtzman Shield", type: "Tangible (Gear)", quality: 2, notes: "Blocks fast projectiles; attracts sandworms on Arrakis" },
+    { id: "stillsuit", name: "Fremen Stillsuit", type: "Tangible (Gear)", quality: 2, notes: "Preserves body moisture in deep desert" },
+    { id: "poison_snooper", name: "Poison Snooper", type: "Tangible (Gear)", quality: 1, notes: "Detects toxins in food, drink, and air" },
+    { id: "gom_jabbar", name: "Gom Jabbar / Needle", type: "Tangible (Weapon)", quality: 2, notes: "Concealed meta-cyanide needle" },
+    { id: "sapho_juice", name: "Sapho Juice Vial", type: "Tangible (Gear)", quality: 1, notes: "Enhances Mentat calculation speed" },
+    { id: "medkit", name: "Suk Medical Kit", type: "Tangible (Gear)", quality: 2, notes: "Reduces difficulty of medical Understand tests" },
+    { id: "spy_network", name: "Informant Network", type: "Intangible (Intrigue)", quality: 2, notes: "Whispers from servants and court agents" },
+    { id: "blackmail_ledger", name: "Encrypted Blackmail", type: "Intangible (Intrigue)", quality: 2, notes: "Compromising secrets on a rival House" },
+    { id: "house_favor", name: "Landsraad Favor", type: "Intangible (Intrigue)", quality: 2, notes: "Political leverage with a noble envoy" },
+    { id: "guild_favor", name: "Guild Transit Pass", type: "Intangible (Intrigue)", quality: 2, notes: "Priority Heighliner passage" },
+    { id: "spice_cache", name: "Hidden Spice Cache", type: "Tangible (Wealth)", quality: 2, notes: "Untaxed melange stashed in the erg" }
+  ];
+
+  const CONFLICT_TRAITS = [
+    "Shielded", "Wounded", "Defeated", "Cornered", "Poisoned",
+    "Suspicious", "Outmaneuvered", "Concealed", "Compromised", "Inspired"
+  ];
+
+  const PRESETS = [
+    { label: "House Guard (Minor)", tier: "minor", arch: "trooper", faction: "House Atreides" },
+    { label: "Smuggler (Minor)", tier: "minor", arch: "smuggler", faction: "Smugglers of Arrakis" },
+    { label: "Fremen Fedaykin", tier: "notable", arch: "fremen", faction: "Fremen Sietch" },
+    { label: "Bene Gesserit", tier: "notable", arch: "bg", faction: "Bene Gesserit" },
+    { label: "Mentat Advisor", tier: "notable", arch: "mentat", faction: "House Atreides" },
+    { label: "Suk Doctor", tier: "notable", arch: "suk", faction: "Minor House" },
+    { label: "Guild Agent", tier: "notable", arch: "guild", faction: "Spacing Guild" },
+    { label: "Sardaukar Bashar", tier: "major", arch: "sardaukar", faction: "House Corrino" },
+    { label: "Swordmaster", tier: "major", arch: "swordmaster", faction: "House Atreides" },
+    { label: "House Noble", tier: "major", arch: "noble", faction: "House Harkonnen" }
+  ];
+
+  const STATEMENTS = {
+    Duty: "I serve my House above my own life.",
+    Faith: "Shai-Hulud tests the worthy and claims the weak.",
+    Justice: "Every blood debt must be answered in kind.",
+    Power: "Control the spice, and you control the Imperium.",
+    Truth: "Secrets are the sharpest blades in the Landsraad."
+  };
+
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let state = { npc: null, roster: [] };
+  function loadRoster() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); state.roster = raw ? JSON.parse(raw) : []; if (!Array.isArray(state.roster)) state.roster = []; }
+    catch { state.roster = []; }
+  }
+  function saveRoster() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.roster)); } catch {} }
+
+  function generateNpc(opts) {
+    const o = opts || {};
+    const tier = ["minor", "notable", "major"].includes(o.tier) ? o.tier : "notable";
+    const arch = o.arch && o.arch !== "any" ? (ARCHETYPES.find((a) => a.id === o.arch) || pick(ARCHETYPES)) : pick(ARCHETYPES);
+    const faction = o.faction && o.faction !== "any" ? o.faction : pick(FACTIONS);
+
+    const skills = {};
+    SKILLS.forEach((sk) => {
+      const isTop = arch.topSkills.includes(sk);
+      const base = tier === "minor" ? (isTop ? 6 : 4) : tier === "notable" ? (isTop ? 7 : 5) : (isTop ? 8 : 5);
+      skills[sk] = { value: clamp(base + rand(0, 1), 4, 8), focus: arch.focuses[sk] || "" };
+    });
+
+    const drivePool = tier === "major" ? [8, 7, 6, 5, 4] : tier === "notable" ? [7, 6, 5, 5, 4] : [6, 5, 5, 4, 4];
+    const drives = {};
+    const otherDrives = DRIVES.filter((d) => d !== arch.topDrive);
+    drives[arch.topDrive] = { value: drivePool[0], statement: tier !== "minor" ? STATEMENTS[arch.topDrive] : "" };
+    otherDrives.forEach((d, idx) => {
+      drives[d] = { value: drivePool[idx + 1], statement: tier === "major" && idx === 0 ? STATEMENTS[d] : "" };
+    });
+
+    const assets = (arch.assets || ["kindjal"]).map((id) => {
+      const a = ASSETS_CATALOG.find((x) => x.id === id) || ASSETS_CATALOG[0];
+      return { ...a };
+    });
+
+    const detMax = tier === "major" ? 2 : tier === "notable" ? 1 : 0;
+
+    return {
+      id: "dune_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name: pick(NAMES),
+      role: arch.name,
+      faction,
+      tier,
+      determination: detMax,
+      determinationMax: detMax,
+      skills,
+      drives,
+      assets,
+      talents: [...arch.talents],
+      conflictTraits: assets.some((a) => a.id === "shield") ? ["Shielded"] : [],
+      traits: `${faction}, ${arch.name}`,
+      ambition: STATEMENTS[arch.topDrive],
+      appearance: "Dust-cloaked formal attire, keen eyes, measured posture.",
+      notes: ""
+    };
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  function initSelects() {
+    $("genFaction").innerHTML = '<option value="any">Any Faction</option>' + FACTIONS.map((f) => `<option value="${f}">${f}</option>`).join("");
+    $("genArchetype").innerHTML = '<option value="any">Any Archetype</option>' + ARCHETYPES.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
+    $("rollSkill").innerHTML = SKILLS.map((s) => `<option value="${s}">${s}</option>`).join("");
+    $("rollDrive").innerHTML = DRIVES.map((d) => `<option value="${d}">${d}</option>`).join("");
+    $("addAssetSelect").innerHTML = ASSETS_CATALOG.map((a) => `<option value="${a.id}">${a.name} (Q${a.quality})</option>`).join("");
+
+    const pg = $("presetGrid");
+    pg.replaceChildren();
+    PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "preset-btn"; btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        state.npc = generateNpc({ tier: p.tier, arch: p.arch, faction: p.faction });
+        renderSheet();
+      });
+      pg.appendChild(btn);
+    });
+  }
+
+  function roll2d20Pool(skillName, driveName, count, useFocus) {
+    const npc = state.npc;
+    const skVal = (npc.skills[skillName] && npc.skills[skillName].value) || 5;
+    const drVal = (npc.drives[driveName] && npc.drives[driveName].value) || 5;
+    const tn = skVal + drVal;
+    const rolls = [];
+    let successes = 0;
+    let complications = 0;
+    for (let i = 0; i < count; i++) {
+      const r = rand(1, 20);
+      rolls.push(r);
+      if (r === 20) complications++;
+      if (r <= tn) {
+        successes += (r === 1 || (useFocus && r <= skVal)) ? 2 : 1;
+      }
+    }
+    const compHtml = complications ? `<span class="badge-comp">${complications} COMPLICATION${complications > 1 ? "S" : ""}!</span>` : "";
+    $("rollResult").innerHTML = `<strong>${escapeHtml(skillName)} (${skVal}) + ${escapeHtml(driveName)} (${drVal})</strong> [TN ${tn}]: rolled [${rolls.join(", ")}] <span class="badge-succ">${successes} SUCCESS${successes === 1 ? "" : "ES"}</span> ${compHtml}`;
+  }
+
+  function renderDerived() {
+    const npc = state.npc;
+    const tierLabels = { minor: "Minor Supporting", notable: "Notable Supporting", major: "Major NPC" };
+    $("derivedStrip").innerHTML = `
+      <span class="derived-pill">Tier:<strong>${tierLabels[npc.tier] || "Notable"}</strong></span>
+      <span class="derived-pill">Determination:<strong>${npc.determination} / ${npc.determinationMax}</strong></span>
+      <button id="spendDetBtn" type="button" class="btn btn-xs btn-spice no-print">-1 Det</button>
+      <button id="addDetBtn" type="button" class="btn btn-xs no-print">+1 Det</button>
+    `;
+    $("spendDetBtn").addEventListener("click", () => { npc.determination = Math.max(0, npc.determination - 1); renderDerived(); });
+    $("addDetBtn").addEventListener("click", () => { npc.determination = Math.min(3, npc.determination + 1); npc.determinationMax = Math.max(npc.determinationMax, npc.determination); renderDerived(); });
+  }
+
+  function renderSkillsAndDrives() {
+    const npc = state.npc;
+    const sGrid = $("skillsGrid");
+    sGrid.replaceChildren();
+    SKILLS.forEach((sk) => {
+      const obj = npc.skills[sk] || { value: 5, focus: "" };
+      const card = document.createElement("div");
+      card.className = "stat-card";
+
+      const nm = document.createElement("div");
+      nm.className = "stat-name"; nm.textContent = sk;
+
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "4"; inp.max = "9";
+      inp.className = "input stat-input"; inp.value = obj.value;
+      inp.addEventListener("change", () => { obj.value = clamp(parseInt(inp.value, 10) || 5, 4, 9); });
+
+      const foc = document.createElement("input");
+      foc.type = "text"; foc.className = "input"; foc.style.cssText = "font-size:0.74rem;padding:4px 6px;margin-bottom:6px;";
+      foc.placeholder = "Focuses..."; foc.value = obj.focus || "";
+      foc.addEventListener("input", () => { obj.focus = foc.value; });
+
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-xs no-print"; btn.textContent = "🎲 Roll";
+      btn.addEventListener("click", () => {
+        $("rollSkill").value = sk;
+        roll2d20Pool(sk, $("rollDrive").value, parseInt($("rollDiceCount").value, 10) || 2, $("rollFocusCheck").checked);
+      });
+
+      card.append(nm, inp, foc, btn);
+      sGrid.appendChild(card);
+    });
+
+    const dGrid = $("drivesGrid");
+    dGrid.replaceChildren();
+    DRIVES.forEach((dr) => {
+      const obj = npc.drives[dr] || { value: 5, statement: "" };
+      const card = document.createElement("div");
+      card.className = "stat-card";
+
+      const nm = document.createElement("div");
+      nm.className = "stat-name"; nm.textContent = dr;
+
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "4"; inp.max = "9";
+      inp.className = "input stat-input"; inp.value = obj.value;
+      inp.addEventListener("change", () => { obj.value = clamp(parseInt(inp.value, 10) || 5, 4, 9); });
+
+      const st = document.createElement("input");
+      st.type = "text"; st.className = "input"; st.style.cssText = "font-size:0.74rem;padding:4px 6px;";
+      st.placeholder = "Statement..."; st.value = obj.statement || "";
+      st.addEventListener("input", () => { obj.statement = st.value; });
+
+      card.append(nm, inp, st);
+      dGrid.appendChild(card);
+    });
+
+    const crow = $("conditionsRow");
+    crow.replaceChildren();
+    CONFLICT_TRAITS.forEach((ct) => {
+      const active = npc.conflictTraits.includes(ct);
+      const chip = document.createElement("button");
+      chip.type = "button"; chip.className = "cond-chip" + (active ? " active" : "");
+      chip.textContent = ct;
+      chip.addEventListener("click", () => {
+        if (active) npc.conflictTraits = npc.conflictTraits.filter((x) => x !== ct);
+        else npc.conflictTraits.push(ct);
+        renderSkillsAndDrives();
+      });
+      crow.appendChild(chip);
+    });
+  }
+
+  function renderAssetsAndTalents() {
+    const npc = state.npc;
+    const tbody = $("assetsBody");
+    tbody.replaceChildren();
+    if (!npc.assets.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-hint">No assets equipped. Add one above.</td></tr>';
+    } else {
+      npc.assets.forEach((a, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(a.name)}</strong></td>
+          <td style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(a.type)}</td>
+          <td><strong style="color:var(--gold);">Q${a.quality}</strong></td>
+          <td style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(a.notes)}</td>
+        `;
+        const td = document.createElement("td");
+        td.className = "no-print"; td.style.textAlign = "right";
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "btn btn-xs btn-danger"; del.textContent = "✕";
+        del.addEventListener("click", () => { npc.assets.splice(idx, 1); renderAssetsAndTalents(); });
+        td.appendChild(del);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+    }
+
+    const tList = $("talentsList");
+    tList.replaceChildren();
+    npc.talents.forEach((t) => {
+      const card = document.createElement("div");
+      card.className = "ability-card";
+      card.innerHTML = `<div class="ability-head"><span class="ability-name">${escapeHtml(t.name)}</span></div><p class="ability-desc">${escapeHtml(t.desc)}</p>`;
+      tList.appendChild(card);
+    });
+  }
+
+  function renderRoster() {
+    const q = ($("rosterSearch").value || "").trim().toLowerCase();
+    const list = $("rosterList");
+    list.replaceChildren();
+    $("rosterCount").textContent = String(state.roster.length);
+
+    const filtered = state.roster.filter((item) => !q || `${item.name} ${item.role} ${item.faction}`.toLowerCase().includes(q));
+    if (!filtered.length) {
+      list.innerHTML = `<p class="empty-hint">${state.roster.length ? "No matching NPCs." : "No saved NPCs yet."}</p>`;
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "roster-item" + (state.npc && state.npc.id === item.id ? " active" : "");
+      const meta = document.createElement("div");
+      meta.className = "roster-meta";
+      meta.innerHTML = `<div class="roster-name">${escapeHtml(item.name)}</div><div class="roster-sub">${escapeHtml(item.role)} • ${escapeHtml(item.faction)}</div>`;
+      row.addEventListener("click", () => { state.npc = JSON.parse(JSON.stringify(item)); renderSheet(); renderRoster(); });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-xs btn-danger"; del.textContent = "✕";
+      del.addEventListener("click", (e) => { e.stopPropagation(); state.roster = state.roster.filter((x) => x.id !== item.id); saveRoster(); renderRoster(); });
+      row.append(meta, del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderSheet() {
+    const npc = state.npc;
+    $("npcName").value = npc.name || "";
+    $("npcRole").value = npc.role || "";
+    $("npcFaction").value = npc.faction || "";
+    $("npcTier").value = npc.tier || "notable";
+    $("npcTraits").value = npc.traits || "";
+    $("npcAmbition").value = npc.ambition || "";
+    $("npcAppearance").value = npc.appearance || "";
+    $("npcNotes").value = npc.notes || "";
+
+    renderDerived();
+    renderSkillsAndDrives();
+    renderAssetsAndTalents();
+  }
+
+  function bindEvents() {
+    $("quickRollNpcBtn").addEventListener("click", () => { state.npc = generateNpc({ tier: $("genTier").value }); renderSheet(); renderRoster(); });
+    $("generateCustomBtn").addEventListener("click", () => {
+      state.npc = generateNpc({ tier: $("genTier").value, faction: $("genFaction").value, arch: $("genArchetype").value });
+      renderSheet(); renderRoster();
+    });
+    $("saveNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      const idx = state.roster.findIndex((x) => x.id === copy.id);
+      if (idx >= 0) state.roster[idx] = copy; else state.roster.unshift(copy);
+      saveRoster(); renderRoster();
+      $("rollResult").innerHTML = `Saved <strong>${escapeHtml(copy.name)}</strong> to local Imperium roster.`;
+    });
+    $("duplicateNpcBtn").addEventListener("click", () => {
+      const copy = JSON.parse(JSON.stringify(state.npc));
+      copy.id = "dune_npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      copy.name = `${copy.name} #2`;
+      state.npc = copy; state.roster.unshift(JSON.parse(JSON.stringify(copy)));
+      saveRoster(); renderSheet(); renderRoster();
+    });
+    $("printBtn").addEventListener("click", () => window.print());
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.npc, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${(state.npc.name || "dune_npc").replace(/[^a-z0-9_-]/gi, "_")}.json`;
+      a.click(); URL.revokeObjectURL(url);
+    });
+    $("importJsonBtn").addEventListener("click", () => $("importFileInput").click());
+    $("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || !parsed.skills || !parsed.drives) throw new Error("Invalid");
+          state.npc = parsed; renderSheet();
+        } catch { $("rollResult").innerHTML = '<span class="badge-comp">Invalid JSON file.</span>'; }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+
+    $("npcName").addEventListener("input", (e) => { state.npc.name = e.target.value; });
+    $("npcRole").addEventListener("input", (e) => { state.npc.role = e.target.value; });
+    $("npcFaction").addEventListener("input", (e) => { state.npc.faction = e.target.value; });
+    $("npcTier").addEventListener("change", (e) => { state.npc.tier = e.target.value; renderDerived(); });
+    $("npcTraits").addEventListener("input", (e) => { state.npc.traits = e.target.value; });
+    $("npcAmbition").addEventListener("input", (e) => { state.npc.ambition = e.target.value; });
+    $("npcAppearance").addEventListener("input", (e) => { state.npc.appearance = e.target.value; });
+    $("npcNotes").addEventListener("input", (e) => { state.npc.notes = e.target.value; });
+
+    $("roll2d20Btn").addEventListener("click", () => {
+      roll2d20Pool($("rollSkill").value, $("rollDrive").value, parseInt($("rollDiceCount").value, 10) || 2, $("rollFocusCheck").checked);
+    });
+
+    $("addAssetBtn").addEventListener("click", () => {
+      const a = ASSETS_CATALOG.find((x) => x.id === $("addAssetSelect").value);
+      if (a) { state.npc.assets.push({ ...a }); renderAssetsAndTalents(); }
+    });
+    $("rosterSearch").addEventListener("input", renderRoster);
+  }
+
+  loadRoster();
+  initSelects();
+  state.npc = state.roster.length ? JSON.parse(JSON.stringify(state.roster[0])) : generateNpc({ tier: "notable", arch: "fremen" });
+  renderSheet();
+  renderRoster();
+  bindEvents();
+})();
+</script>
+
+<!-- RPG_HUB_WELCOME_START -->
+<style>
+#welcomeOverlay.hub-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(7, 9, 14, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#welcomeOverlay.hub-welcome-overlay.hidden { display: none !important; }
+.hub-w-card {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #131722;
+  color: #eef2f8;
+  border: 1px solid #2a344d;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+.hub-w-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, #d97706, #38bdf8);
+}
+.hub-w-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.hub-w-sub {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: #9aa8c4;
+}
+.hub-w-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.hub-w-tab {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.hub-w-tab strong {
+  color: #38bdf8;
+}
+.hub-w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d97706, #38bdf8);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.hub-w-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+@media print {
+  #welcomeOverlay.hub-welcome-overlay { display: none !important; }
+}
+</style>
+<div id="welcomeOverlay" class="hub-welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="hubWelcomeTitle">
+  <div class="hub-w-card">
+    <h1 id="hubWelcomeTitle" class="hub-w-title">☀ Dune: Imperium NPC Studio</h1>
+    <p class="hub-w-sub">2d20 System — Supporting & Major NPC Generator — v1.0.1</p>
+    <div class="hub-w-tabs">
+      <div class="hub-w-tab"><strong>👑 3 Official 2d20 Tiers</strong> — Generate Minor Supporting, Notable Supporting, or Major Rival NPCs across 10 Imperium Archetypes & 9 Factions.</div>
+      <div class="hub-w-tab"><strong>🎲 2d20 Skill + Drive Pool Roller</strong> — Auto-calculates Target Numbers, supports 2d20–5d20 pools, Focus criticals (2 Successes), and Complications.</div>
+      <div class="hub-w-tab"><strong>🗡 Assets, Talents & Conflict Traits</strong> — Track Determination, scene Conflict Traits, Tangible/Intangible Assets with Quality ratings, and Faction Talents.</div>
+      <div class="hub-w-tab"><strong>💾 Local Roster & Print</strong> — Save NPCs locally, duplicate squads, print stat blocks, and export/import JSON.</div>
+    </div>
+    <button type="button" id="welcomeStartBtn" class="hub-w-btn">&#9654; Get Started</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov = document.getElementById('welcomeOverlay');
+  if (!ov) return;
+  function closeOv(){ ov.style.display = 'none'; ov.classList.add('hidden'); }
+  var btn = document.getElementById('welcomeStartBtn');
+  if (btn) btn.addEventListener('click', closeOv);
+  ov.addEventListener('click', function(e){ if (e.target === ov) closeOv(); });
+  document.addEventListener('keydown', function onEsc(e){
+    if (e.key === 'Escape' && !ov.classList.contains('hidden')) {
+      closeOv();
+      document.removeEventListener('keydown', onEsc);
+    }
+  });
+})();
+</script>
+<!-- RPG_HUB_WELCOME_END -->
+</body>
+</html>

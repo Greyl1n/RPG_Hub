@@ -27,6 +27,10 @@
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M7 8l5 4 5-4"/><path d="M7 16l5-4 5 4"/></svg>',
     "rqg-npc":
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    pathfinder:
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    dnd5e:
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 3.5 6 6.5 6 11a6 6 0 1 1-12 0c0-2.4 1.1-4.5 2.5-6.2.2 1.8 1.2 2.8 2.2 3.2-.5-2.6.2-5.5 1.3-8z"/></svg>',
     default:
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>'
   };
@@ -95,7 +99,12 @@
     appFrame: document.getElementById("appFrame"),
     frameLoader: document.getElementById("frameLoader"),
     frameLoaderText: document.getElementById("frameLoaderText"),
-    appGrid: document.getElementById("appGrid"),
+    playerSection: document.getElementById("playerSection"),
+    playerGrid: document.getElementById("playerGrid"),
+    playerCount: document.getElementById("playerCount"),
+    gmSection: document.getElementById("gmSection"),
+    gmGrid: document.getElementById("gmGrid"),
+    gmCount: document.getElementById("gmCount"),
     appCount: document.getElementById("appCount"),
     emptyState: document.getElementById("emptyState"),
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
@@ -187,15 +196,21 @@
 
   // ==================== FILTERING & GRID ====================
 
+  function getAppSection(app) {
+    return app && app.section === "gm" ? "gm" : "player";
+  }
+
   function getFilteredApps() {
     const q = state.search.trim().toLowerCase();
     return APPS.filter((app) => {
+      const sec = getAppSection(app);
       if (state.filter === "favorites" && !state.favorites.has(app.id)) return false;
-      if (state.filter === "GM" && !(Array.isArray(app.roles) && app.roles.includes("GM"))) return false;
+      if (state.filter === "section:player" && sec !== "player") return false;
+      if (state.filter === "section:gm" && sec !== "gm") return false;
       if (
         state.filter !== "all" &&
         state.filter !== "favorites" &&
-        state.filter !== "GM" &&
+        !state.filter.startsWith("section:") &&
         app.genre !== state.filter
       ) {
         return false;
@@ -207,6 +222,7 @@
         app.subtitle,
         app.system,
         app.genre,
+        sec,
         app.description,
         ...(app.highlights || []),
         ...(app.roles || [])
@@ -324,7 +340,11 @@
 
   function renderGrid() {
     const filtered = getFilteredApps();
-    els.appGrid.replaceChildren();
+    const playerApps = filtered.filter((app) => getAppSection(app) === "player");
+    const gmApps = filtered.filter((app) => getAppSection(app) === "gm");
+
+    els.playerGrid.replaceChildren();
+    els.gmGrid.replaceChildren();
 
     els.appCount.textContent =
       filtered.length === APPS.length
@@ -332,25 +352,57 @@
         : `Showing ${filtered.length} of ${APPS.length} apps`;
 
     if (filtered.length === 0) {
+      els.playerSection.classList.add("hidden");
+      els.gmSection.classList.add("hidden");
       els.emptyState.classList.remove("hidden");
       return;
     }
 
     els.emptyState.classList.add("hidden");
-    const frag = document.createDocumentFragment();
-    filtered.forEach((app) => frag.appendChild(createAppCard(app)));
-    els.appGrid.appendChild(frag);
+
+    if (playerApps.length > 0) {
+      els.playerSection.classList.remove("hidden");
+      els.playerCount.textContent = `${playerApps.length} ${playerApps.length === 1 ? "app" : "apps"}`;
+      const frag = document.createDocumentFragment();
+      playerApps.forEach((app) => frag.appendChild(createAppCard(app)));
+      els.playerGrid.appendChild(frag);
+    } else {
+      els.playerSection.classList.add("hidden");
+    }
+
+    if (gmApps.length > 0) {
+      els.gmSection.classList.remove("hidden");
+      els.gmCount.textContent = `${gmApps.length} ${gmApps.length === 1 ? "app" : "apps"}`;
+      // Remove top divider when GM section is the only visible section
+      els.gmSection.style.borderTop = playerApps.length > 0 ? "" : "none";
+      els.gmSection.style.paddingTop = playerApps.length > 0 ? "" : "0";
+      const frag = document.createDocumentFragment();
+      gmApps.forEach((app) => frag.appendChild(createAppCard(app)));
+      els.gmGrid.appendChild(frag);
+    } else {
+      els.gmSection.classList.add("hidden");
+    }
   }
 
   // ==================== WORKSPACE / LAUNCHER ====================
 
   function populateSwitcher() {
     els.appSwitcher.replaceChildren();
-    APPS.forEach((app) => {
-      const opt = document.createElement("option");
-      opt.value = app.id;
-      opt.textContent = app.name;
-      els.appSwitcher.appendChild(opt);
+    const groups = [
+      { label: "Character Managers", items: APPS.filter((a) => getAppSection(a) === "player") },
+      { label: "Game Master Section", items: APPS.filter((a) => getAppSection(a) === "gm") }
+    ];
+    groups.forEach((group) => {
+      if (group.items.length === 0) return;
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = group.label;
+      group.items.forEach((app) => {
+        const opt = document.createElement("option");
+        opt.value = app.id;
+        opt.textContent = app.name;
+        optgroup.appendChild(opt);
+      });
+      els.appSwitcher.appendChild(optgroup);
     });
   }
 
