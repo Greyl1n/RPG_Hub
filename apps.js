@@ -24,7 +24,7 @@ window.RPG_HUB_APPS = [
     highlights: ["Character Creator", "GM Command Center", "Cyberware & Gear", "Offline Ready"],
     deploy: {
       folder: "Cyberpunk_Character_v5",
-      include: ["index.html", "favicon.ico"]
+      include: ["index.html", "favicon.ico", "bg_cyberpunk.jpg"]
     }
   },
   {

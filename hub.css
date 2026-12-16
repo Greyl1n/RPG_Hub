@@ -217,6 +217,39 @@ html, body {
   background: var(--bg-card-hover);
 }
 
+.sponsor-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, transparent);
+  background: var(--accent-gold-soft);
+  color: var(--accent-gold);
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+}
+
+.sponsor-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.footer-sponsor-link {
+  color: var(--accent-gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-sponsor-link:hover {
+  text-decoration: underline;
+}
+
 /* ==================== MAIN CONTENT ==================== */
 
 .hub-main {
@@ -836,7 +869,8 @@ html, body {
   .app-grid {
     grid-template-columns: 1fr;
   }
-  .ws-btn-label {
+  .ws-btn-label,
+  .sponsor-btn-label {
     display: none;
   }
   .ws-select {
