@@ -45,7 +45,7 @@ window.RPG_HUB_APPS = [
     highlights: ["Character Generator", "Skills & Heroic Abilities", "Spells & Gear", "Offline Ready"],
     deploy: {
       folder: "Dragonbane",
-      include: ["dragonbane_app.html"]
+      include: ["dragonbane_app.html", "bg_dragonbane.jpg"]
     }
   },
   {
@@ -87,7 +87,7 @@ window.RPG_HUB_APPS = [
     highlights: ["37 Races & 22 Professions", "171 Spell Lists", "Spell & Ritual Calc", "JSON Export"],
     deploy: {
       folder: "RMU_NEW_v1",
-      include: ["index.html", "css", "js", "db"]
+      include: ["index.html", "css", "js", "db", "bg_rmu.jpg"]
     }
   },
   {
@@ -108,7 +108,7 @@ window.RPG_HUB_APPS = [
     highlights: ["6-Step Creation Wizard", "Runes & Passions", "Roster Manager", "Printable Sheet"],
     deploy: {
       folder: "RQG",
-      include: ["runequest_app.html"]
+      include: ["runequest_app.html", "bg_rqg.jpg"]
     }
   },
   {
@@ -213,7 +213,7 @@ window.RPG_HUB_APPS = [
     highlights: ["4 Threat Tiers", "Exploding 1d10 & Crit Injury", "Head/Body SP Ablation", "Death Save Tracker"],
     deploy: {
       folder: "Cyberpunk_Character_v5",
-      include: ["cyberpunk_npc_app.html"]
+      include: ["cyberpunk_npc_app.html", "bg_cyberpunk.jpg"]
     }
   },
   {
@@ -234,7 +234,7 @@ window.RPG_HUB_APPS = [
     highlights: ["2d20 Pool Roller", "10 Imperium Archetypes", "Drives, Focuses & Assets", "Conflict Traits Tracker"],
     deploy: {
       folder: "Dune_RPG",
-      include: ["dune_npc_app.html"]
+      include: ["dune_npc_app.html", "assets/background.jpg"]
     }
   },
   {
@@ -276,7 +276,7 @@ window.RPG_HUB_APPS = [
     highlights: ["7-Step PF2e Builder", "16 Classes (CRB+APG)", "4 Degrees Dice Roller", "Offline Ready"],
     deploy: {
       folder: "Pathfinder_2",
-      include: ["pathfinder2e_app.html"]
+      include: ["pathfinder2e_app.html", "bg_pathfinder2e.jpg"]
     }
   },
   {
@@ -297,7 +297,7 @@ window.RPG_HUB_APPS = [
     highlights: ["7-Step 5e Wizard", "12 Classes (PHB+DMG)", "Spellbook & Rest Auto", "Offline Ready"],
     deploy: {
       folder: "DnD_5ed",
-      include: ["dnd5e_app.html"]
+      include: ["dnd5e_app.html", "bg_dnd5e.jpg"]
     }
   }
 ];

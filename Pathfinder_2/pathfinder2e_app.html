@@ -6,7 +6,31 @@
     <title>Pathfinder 2e Character Manager (v1.0.1)</title>
     
     <style rel="stylesheet" crossorigin>:root{--bg-body: #0d0f14;--bg-surface: #151922;--bg-elevated: #1c2230;--bg-hover: #242c3e;--border-subtle: rgba(212, 162, 76, .18);--border-strong: rgba(212, 162, 76, .42);--text-primary: #f3efe6;--text-secondary: #b7b0a0;--text-muted: #7f7a6e;--crimson: #b5242b;--crimson-bright: #dc353d;--crimson-soft: rgba(181, 36, 43, .18);--gold: #d4a24c;--gold-bright: #ecc06c;--gold-soft: rgba(212, 162, 76, .16);--emerald: #22c55e;--sky: #38bdf8;--violet: #a855f7;--amber: #f59e0b;--danger: #ef4444;--font-display: "Georgia", "Palatino Linotype", "Book Antiqua", serif;--font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;--radius-sm: 6px;--radius-md: 10px;--radius-lg: 14px;--shadow-card: 0 8px 28px rgba(0, 0, 0, .42)}*,*:before,*:after{box-sizing:border-box}html,body{margin:0;padding:0;background:radial-gradient(circle at top right,#1e1318 0%,var(--bg-body) 45%,#090b0f 100%);background-attachment:fixed;color:var(--text-primary);font-family:var(--font-body);font-size:14px;line-height:1.5;min-height:100vh}h1,h2,h3,h4{font-family:var(--font-display);margin:0;font-weight:700;letter-spacing:.02em}button{font-family:var(--font-body);cursor:pointer}input,select,textarea{font-family:var(--font-body);color:var(--text-primary);background:#0f131b;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:7px 10px;font-size:13.5px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d4a24c33}.navbar{position:sticky;top:0;z-index:40;background:#0d0f14eb;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-strong)}.nav-container{max-width:1320px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo-group{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--gold-bright);font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:.04em}.logo-badge{background:linear-gradient(135deg,var(--crimson),#761317);border:1px solid var(--gold);color:var(--gold-bright);width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:var(--text-secondary);font-size:13px;font-weight:600;transition:all .15s ease}.nav-btn:hover{background:var(--bg-elevated);color:var(--text-primary)}.nav-btn.active{background:var(--crimson-soft);border-color:var(--crimson-bright);color:#fff}.main-container{max-width:1320px;margin:0 auto;padding:20px}.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-card)}.card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-subtle)}.card-title{display:flex;align-items:center;gap:8px;color:var(--gold-bright);font-size:15px;text-transform:uppercase;letter-spacing:.05em}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);font-size:13px;font-weight:600;transition:all .15s ease}.btn:hover{background:var(--bg-hover);border-color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn-primary{background:linear-gradient(135deg,var(--crimson-bright),var(--crimson));border-color:var(--gold);color:#fff}.btn-primary:hover{filter:brightness(1.1)}.btn-gold{background:linear-gradient(135deg,#c6933d,#9f6f23);border-color:var(--gold-bright);color:#111}.btn-gold:hover{filter:brightness(1.1)}.btn-danger{background:#ef444426;border-color:#ef444473;color:#fca5a5}.btn-danger:hover{background:#ef444447}.btn-sm{padding:4px 9px;font-size:12px}.btn-xs{padding:2px 7px;font-size:11px}.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-secondary)}.badge-gold{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-bright)}.badge-crimson{background:var(--crimson-soft);border-color:var(--crimson-bright);color:#fca5a5}.badge-apg{background:#a855f72e;border-color:#a855f780;color:#d8b4fe}.badge-crb{background:#38bdf824;border-color:#38bdf866;color:#7dd3fc}.prof-pill{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;font-size:11px;font-weight:800;border:1px solid transparent}.prof-0{background:#1a1f2b;color:#64748b;border-color:#2d3548}.prof-1{background:#38bdf833;color:#7dd3fc;border-color:#38bdf8}.prof-2{background:#a855f738;color:#d8b4fe;border-color:#a855f7}.prof-3{background:#f59e0b38;color:#fcd34d;border-color:#f59e0b}.prof-4{background:#dc353d47;color:#fecaca;border-color:#ef4444}.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}@media(max-width:960px){.grid-4,.grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.grid-6{grid-template-columns:repeat(2,minmax(0,1fr))}}.tabs-bar{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border-subtle);padding-bottom:10px;margin-bottom:16px}.tab-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-secondary);font-weight:600;font-size:13px;transition:all .15s ease}.tab-btn:hover{color:var(--text-primary);border-color:var(--gold)}.tab-btn.active{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-bright)}.stat-box{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:10px 12px;text-align:center;transition:border-color .15s ease,transform .1s ease}.stat-box.clickable{cursor:pointer}.stat-box.clickable:hover{border-color:var(--gold);transform:translateY(-1px)}.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);font-weight:700}.stat-value{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--text-primary);margin-top:2px}.stat-sub{font-size:11px;color:var(--text-muted);margin-top:2px}.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border-strong);color:var(--gold-bright);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.data-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}.data-table tr:hover td{background:#d4a24c0d}.pip-btn{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold);background:transparent;display:inline-flex;align-items:center;justify-content:center;transition:all .15s ease;padding:0}.pip-btn.filled{background:var(--gold);box-shadow:0 0 8px #d4a24c80}.pip-btn.slot{border-color:var(--sky);border-radius:5px}.pip-btn.slot.filled{background:var(--sky);box-shadow:0 0 8px #38bdf873}.wizard-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.wizard-step{flex:1;min-width:110px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-muted);font-size:12px;font-weight:600;text-align:center;cursor:pointer}.wizard-step.active{background:var(--crimson-soft);border-color:var(--crimson-bright);color:#fff}.wizard-step.done{border-color:var(--gold);color:var(--gold-bright)}.select-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;cursor:pointer;transition:all .15s ease;text-align:left}.select-card:hover{border-color:var(--gold);background:var(--bg-hover)}.select-card.selected{border-color:var(--gold-bright);background:#d4a24c1f;box-shadow:0 0 0 1px var(--gold-bright)}.modal-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;background:#05070bc7;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}.modal-content{background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 24px 60px #000000a6}.degree-banner{padding:10px 14px;border-radius:var(--radius-md);text-align:center;font-weight:700;margin-top:12px}.degree-crit-success{background:#22c55e33;border:1px solid #22c55e;color:#86efac}.degree-success{background:#38bdf82e;border:1px solid #38bdf8;color:#bae6fd}.degree-fail{background:#f59e0b2e;border:1px solid #f59e0b;color:#fde68a}.degree-crit-fail{background:#ef444438;border:1px solid #ef4444;color:#fecaca}.progress-track{width:100%;height:10px;background:#0d1017;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}.progress-fill{height:100%;transition:width .2s ease}.print-sheet{background:#fff;color:#111;padding:24px;border-radius:var(--radius-md);max-width:960px;margin:0 auto}.print-sheet h1,.print-sheet h2,.print-sheet h3{color:#5c1014}.print-box{border:1px solid #888;border-radius:4px;padding:8px 10px;margin-bottom:10px}@media print{body{background:#fff!important;color:#000!important}.no-print{display:none!important}.main-container{padding:0!important;max-width:100%!important}.print-sheet{box-shadow:none!important;padding:0!important;max-width:100%!important}}</style>
-  </head>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2214%22%20fill%3D%22%2317111a%22%20stroke%3D%22%23b5242b%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219%22%20fill%3D%22none%22%20stroke%3D%22%23d4a24c%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C12%2037%2C27%2052%2C32%2037%2C37%2032%2C52%2027%2C37%2012%2C32%2027%2C27%22%20fill%3D%22%23b5242b%22%20stroke%3D%22%23d4a24c%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fde68a%22%2F%3E%3C%2Fsvg%3E">
+
+<!-- RPG_HUB_BG_START -->
+<style>
+html {
+  min-height: 100% !important;
+  height: auto !important;
+  background-image: linear-gradient(180deg, rgba(16, 12, 20, 0.24) 0%, rgba(16, 12, 20, 0.40) 55%, rgba(16, 12, 20, 0.56) 100%), url("bg_pathfinder2e.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}
+body {
+  min-height: 100vh !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+#root, #root > div { background-color: transparent !important; min-height: 100vh; } .card, .panel, .sheet-card { background-color: rgba(25, 20, 31, 0.78) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media print {
+  html, body { background-image: none !important; background: #ffffff !important; }
+}
+</style>
+<!-- RPG_HUB_BG_END -->
+</head>
   <body>
     <div id="root"></div>
   <script>
@@ -344,5 +368,105 @@ Error generating stack: `+l.message+`
 })();
 </script>
 <!-- RPG_HUB_WELCOME_END -->
+
+<!-- RPG_HUB_LIGHTMODE_START -->
+<style>
+html[data-theme="light"] {
+  min-height: 100% !important;
+  color-scheme: light;
+}
+html[data-theme="light"] body {
+  color: #1c1f26 !important;
+}
+
+html[data-theme="light"] {
+  --bg-body: #f5f1ea;
+  --bg-surface: rgba(255, 253, 248, 0.88);
+  --bg-elevated: #ffffff;
+  --bg-hover: #efe9dc;
+  --border-subtle: rgba(154, 103, 0, 0.22);
+  --border-strong: rgba(154, 103, 0, 0.45);
+  --text-primary: #1d1a21;
+  --text-secondary: #4c4654;
+  --text-muted: #6f6878;
+  --gold: #9a6700;
+  --gold-bright: #b45309;
+  --gold-soft: rgba(154, 103, 0, 0.12);
+}
+html[data-theme="light"] .navbar,
+html[data-theme="light"] header {
+  background: rgba(255, 252, 246, 0.94) !important;
+  border-bottom-color: #d6cab8 !important;
+  color: #1d1a21 !important;
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .sheet-card,
+html[data-theme="light"] .modal-content {
+  background-color: rgba(255, 253, 248, 0.88) !important;
+  color: #1d1a21 !important;
+  border-color: #d6cab8 !important;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background: #ffffff !important;
+  color: #1d1a21 !important;
+  border-color: #c8bca8 !important;
+}
+
+#hubThemeToggleBtn {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 9990;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #b5242b;
+  background: rgba(15, 18, 26, 0.90);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+#hubThemeToggleBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+html[data-theme="light"] #hubThemeToggleBtn {
+  background: rgba(255, 253, 248, 0.94);
+  color: #1c1f26;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+@media print {
+  #hubThemeToggleBtn { display: none !important; }
+}
+</style>
+<button id="hubThemeToggleBtn" type="button" title="Toggle Light / Dark Mode">☀ Light</button>
+<script>
+(function(){
+  var KEY = 'pf2e_app_theme_v1';
+  var btn = document.getElementById('hubThemeToggleBtn');
+  function apply(theme){
+    var t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'light' ? '☾ Dark' : '☀ Light';
+    try { localStorage.setItem(KEY, t); } catch(e){}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+  apply(saved);
+  if (btn) btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    apply(cur === 'light' ? 'dark' : 'light');
+  });
+})();
+</script>
+<!-- RPG_HUB_LIGHTMODE_END -->
 </body>
 </html>

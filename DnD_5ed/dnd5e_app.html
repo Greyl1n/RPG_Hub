@@ -6,7 +6,31 @@
     <title>D&amp;D 5th Edition Character Manager (v1.0.0)</title>
     
     <style rel="stylesheet" crossorigin>:root{--bg-base: #131114;--bg-surface: #1c191e;--bg-surface-alt: #242027;--bg-elevated: #2c2730;--border-subtle: rgba(212, 168, 83, .18);--border-strong: rgba(212, 168, 83, .42);--text-primary: #f4efe6;--text-secondary: #b9afa0;--text-muted: #857b6f;--accent-crimson: #c53030;--accent-crimson-bright: #e53e3e;--accent-gold: #d4a853;--accent-gold-dim: rgba(212, 168, 83, .14);--accent-emerald: #2f9e6b;--accent-sky: #3b82f6;--accent-purple: #9b6dff;--radius-sm: 6px;--radius-md: 10px;--radius-lg: 14px;--font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;--font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--font-mono: "Cascadia Code", Consolas, "Courier New", monospace;--shadow-card: 0 6px 20px rgba(0, 0, 0, .35)}*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg-base);color:var(--text-primary);font-family:var(--font-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}button,input,select,textarea{font-family:inherit;color:inherit}.navbar{position:sticky;top:0;z-index:50;background:#131114f0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-subtle)}.nav-container{max-width:1360px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo-group{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text-primary);font-family:var(--font-display);font-weight:700;font-size:1.08rem;letter-spacing:.04em}.logo-badge{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#9b1c1c,#dc2626);border:1px solid var(--accent-gold);display:inline-flex;align-items:center;justify-content:center;color:#fde68a;box-shadow:0 0 14px #c5303066}.nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-secondary);cursor:pointer;font-size:.85rem;font-weight:600;transition:all .15s ease}.nav-btn:hover{border-color:var(--border-strong);color:var(--text-primary);background:var(--bg-surface-alt)}.nav-btn.active{background:linear-gradient(135deg,#c5303040,#d4a85329);border-color:var(--accent-gold);color:#fff}.nav-btn.primary{background:linear-gradient(135deg,#9b1c1c,#c53030);border-color:#ef4444;color:#fff}.nav-btn.primary:hover{filter:brightness(1.1)}.main-container{max-width:1360px;margin:0 auto;padding:20px 18px 60px}.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-card)}.card-alt{background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:12px}.section-title{font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--accent-gold);margin:0 0 12px;letter-spacing:.03em;display:flex;align-items:center;gap:8px}.page-title{font-family:var(--font-display);font-size:1.65rem;margin:0 0 6px;color:var(--text-primary)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-surface-alt);color:var(--text-primary);cursor:pointer;font-size:.85rem;font-weight:600;transition:all .15s ease}.btn:hover:not(:disabled){border-color:var(--accent-gold);background:var(--bg-elevated)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn-primary{background:linear-gradient(135deg,#9b1c1c,#c53030);border-color:#ef4444;color:#fff}.btn-primary:hover:not(:disabled){filter:brightness(1.12)}.btn-gold{background:linear-gradient(135deg,#a67c2e,#c99738);border-color:#e6be6c;color:#141214}.btn-danger{background:#c5303029;border-color:#e53e3e80;color:#fca5a5}.btn-danger:hover:not(:disabled){background:#c5303052}.btn-sm{padding:4px 9px;font-size:.78rem}.btn-xs{padding:2px 7px;font-size:.73rem}.input,.select,.textarea{width:100%;padding:8px 11px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:.88rem;outline:none;transition:border-color .15s}.input:focus,.select:focus,.textarea:focus{border-color:var(--accent-gold)}.label{display:block;font-size:.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-secondary)}.badge-gold{background:var(--accent-gold-dim);border-color:var(--border-strong);color:var(--accent-gold)}.badge-crimson{background:#c5303033;border-color:#e53e3e73;color:#fca5a5}.badge-emerald{background:#2f9e6b2e;border-color:#2f9e6b73;color:#6ee7b7}.badge-purple{background:#9b6dff2e;border-color:#9b6dff73;color:#d8b4fe}.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}@media(max-width:1024px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.grid-6{grid-template-columns:repeat(2,minmax(0,1fr))}}.ability-card{background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s ease}.ability-card:hover{border-color:var(--accent-gold);transform:translateY(-1px)}.ability-mod{font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--accent-gold);line-height:1.2}.ability-score{font-size:.8rem;color:var(--text-secondary);margin-top:2px}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border-subtle);margin-bottom:16px;flex-wrap:wrap}.tab-btn{padding:9px 15px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-secondary);cursor:pointer;font-size:.88rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .15s}.tab-btn:hover{color:var(--text-primary)}.tab-btn.active{color:var(--accent-gold);border-bottom-color:var(--accent-gold)}.skill-row{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:var(--radius-sm);border:1px solid transparent;cursor:pointer;transition:background .12s}.skill-row:hover{background:var(--bg-surface-alt);border-color:var(--border-subtle)}.prof-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--text-muted);display:inline-block;flex-shrink:0}.prof-dot.proficient{background:var(--accent-gold);border-color:var(--accent-gold)}.prof-dot.expertise{background:var(--accent-crimson-bright);border-color:var(--accent-gold);box-shadow:0 0 0 2px #d4a85359}.prof-dot.half{background:linear-gradient(90deg,var(--accent-gold) 50%,transparent 50%);border-color:var(--accent-gold)}.wizard-steps{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}.wizard-step-pill{padding:6px 11px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-muted);cursor:pointer}.wizard-step-pill.active{background:linear-gradient(135deg,#9b1c1c,#c53030);border-color:var(--accent-gold);color:#fff}.wizard-step-pill.done{border-color:#2f9e6b80;color:#6ee7b7}.option-card{background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;cursor:pointer;transition:all .15s;text-align:left}.option-card:hover{border-color:var(--border-strong);background:var(--bg-elevated)}.option-card.selected{border-color:var(--accent-gold);background:linear-gradient(135deg,#c5303029,#d4a8531f);box-shadow:0 0 0 1px var(--accent-gold)}.modal-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;background:#000000b8;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}.modal-panel{background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px #000000a6}.slot-pip{width:22px;height:22px;border-radius:5px;border:1.5px solid var(--accent-gold);background:#d4a8531f;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--accent-gold)}.slot-pip.used{background:var(--bg-base);border-color:var(--text-muted);color:var(--text-muted);text-decoration:line-through}.print-sheet{background:#fff;color:#111;max-width:900px;margin:0 auto;padding:24px;border-radius:var(--radius-md)}@media print{body{background:#fff!important;color:#111!important}.no-print{display:none!important}.main-container{padding:0!important;max-width:100%!important}.print-sheet{box-shadow:none!important;border:none!important;padding:0!important;max-width:100%!important}}</style>
-  </head>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2214%22%20fill%3D%22%23180e0e%22%20stroke%3D%22%23c53030%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C10%2051%2C21%2051%2C43%2032%2C54%2013%2C43%2013%2C21%22%20fill%3D%22%232a1212%22%20stroke%3D%22%23d4a853%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C17%2044%2C39%2020%2C39%22%20fill%3D%22none%22%20stroke%3D%22%23ef4444%22%20stroke-width%3D%222.8%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2236%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2213%22%20font-weight%3D%22800%22%20fill%3D%22%23f3ce7a%22%3E20%3C%2Ftext%3E%3C%2Fsvg%3E">
+
+<!-- RPG_HUB_BG_START -->
+<style>
+html {
+  min-height: 100% !important;
+  height: auto !important;
+  background-image: linear-gradient(180deg, rgba(17, 11, 11, 0.22) 0%, rgba(17, 11, 11, 0.38) 55%, rgba(17, 11, 11, 0.54) 100%), url("bg_dnd5e.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}
+body {
+  min-height: 100vh !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+#root, #root > div { background-color: transparent !important; min-height: 100vh; } .card, .panel, .sheet-card, .roster-card { background-color: rgba(24, 18, 19, 0.78) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media print {
+  html, body { background-image: none !important; background: #ffffff !important; }
+}
+</style>
+<!-- RPG_HUB_BG_END -->
+</head>
   <body>
     <div id="root"></div>
   <script>
@@ -359,5 +383,107 @@ Error generating stack: `+s.message+`
 })();
 </script>
 <!-- RPG_HUB_WELCOME_END -->
+
+<!-- RPG_HUB_LIGHTMODE_START -->
+<style>
+html[data-theme="light"] {
+  min-height: 100% !important;
+  color-scheme: light;
+}
+html[data-theme="light"] body {
+  color: #1c1f26 !important;
+}
+
+html[data-theme="light"] {
+  --bg-base: #f5f1e8;
+  --bg-surface: rgba(255, 253, 248, 0.88);
+  --bg-surface-alt: #f3ede0;
+  --bg-elevated: #ffffff;
+  --border-subtle: rgba(161, 98, 7, 0.22);
+  --border-strong: rgba(161, 98, 7, 0.45);
+  --text-primary: #1c1917;
+  --text-secondary: #4a443d;
+  --text-muted: #6e655b;
+  --accent-gold: #9a6700;
+  --accent-gold-dim: rgba(154, 103, 0, 0.12);
+}
+html[data-theme="light"] .navbar {
+  background: rgba(255, 252, 246, 0.94) !important;
+  border-bottom-color: #d8ccba !important;
+  color: #1c1917 !important;
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .sheet-card,
+html[data-theme="light"] .roster-card,
+html[data-theme="light"] .modal-content {
+  background-color: rgba(255, 253, 248, 0.88) !important;
+  color: #1c1917 !important;
+  border-color: #d6c8b4 !important;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border-color: #cbbda6 !important;
+}
+html[data-theme="light"] h1, html[data-theme="light"] h2, html[data-theme="light"] h3, html[data-theme="light"] h4 {
+  color: #291815;
+}
+
+#hubThemeToggleBtn {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 9990;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #c53030;
+  background: rgba(15, 18, 26, 0.90);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+#hubThemeToggleBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+html[data-theme="light"] #hubThemeToggleBtn {
+  background: rgba(255, 253, 248, 0.94);
+  color: #1c1f26;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+@media print {
+  #hubThemeToggleBtn { display: none !important; }
+}
+</style>
+<button id="hubThemeToggleBtn" type="button" title="Toggle Light / Dark Mode">☀ Light</button>
+<script>
+(function(){
+  var KEY = 'dnd5e_app_theme_v1';
+  var btn = document.getElementById('hubThemeToggleBtn');
+  function apply(theme){
+    var t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'light' ? '☾ Dark' : '☀ Light';
+    try { localStorage.setItem(KEY, t); } catch(e){}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+  apply(saved);
+  if (btn) btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    apply(cur === 'light' ? 'dark' : 'light');
+  });
+})();
+</script>
+<!-- RPG_HUB_LIGHTMODE_END -->
 </body>
 </html>

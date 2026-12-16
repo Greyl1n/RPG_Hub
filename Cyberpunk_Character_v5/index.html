@@ -1064,7 +1064,7 @@ textarea.item-desc-input, textarea.cyber-option-desc-input, textarea.program-des
 <style id="theme">
 :root {
   --bg: #030305;
-  --bg-card: #0b0b12;
+  --bg-card: rgba(11, 11, 18, 0.74);
   --text: #e0f2fe;
   --text-secondary: #0ea5e9;
   --border: #0284c7;
@@ -1101,7 +1101,7 @@ textarea.item-desc-input, textarea.cyber-option-desc-input, textarea.program-des
 }
 body { 
   background-color: var(--bg);
-  background-image: linear-gradient(rgba(3, 3, 5, 0.85), rgba(3, 3, 5, 0.85)), url('src/bg/bg_netrunner_blue.png'); 
+  background-image: linear-gradient(rgba(3, 3, 5, 0.30), rgba(3, 3, 5, 0.48)), url('src/bg/bg_netrunner_blue.png'); 
   background-attachment: fixed;
   background-size: cover;
   background-position: center;
@@ -12329,5 +12329,101 @@ const setDefaultValues = () => {
 document.addEventListener("DOMContentLoaded", init);
 
 </script>
+
+<!-- RPG_HUB_LIGHTMODE_START -->
+<style>
+html[data-theme="light"] {
+  min-height: 100% !important;
+  color-scheme: light;
+}
+html[data-theme="light"] body {
+  color: #1c1f26 !important;
+}
+
+html[data-theme="light"] {
+  --bg: #eef2f7;
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --text: #111827;
+  --text-secondary: #4b5563;
+  --primary: #0e7490;
+  --accent: #be123c;
+  --border: #cbd5e1;
+  --tab-bg: #e2e8f0;
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --header-text: #0f172a;
+  --btn-bg: rgba(14, 116, 144, 0.12);
+  --btn-text: #0e7490;
+  --input-bg: #ffffff;
+  --stat-row-bg: rgba(241, 245, 249, 0.92);
+  --modal-bg: #ffffff;
+}
+html[data-theme="light"] body {
+  color: #111827 !important;
+}
+html[data-theme="light"] .section-card,
+html[data-theme="light"] .modal-box {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] input, html[data-theme="light"] select, html[data-theme="light"] textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+#hubThemeToggleBtn {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 9990;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #ff2a6d;
+  background: rgba(15, 18, 26, 0.90);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+#hubThemeToggleBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+html[data-theme="light"] #hubThemeToggleBtn {
+  background: rgba(255, 253, 248, 0.94);
+  color: #1c1f26;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+@media print {
+  #hubThemeToggleBtn { display: none !important; }
+}
+</style>
+<button id="hubThemeToggleBtn" type="button" title="Toggle Light / Dark Mode">☀ Light</button>
+<script>
+(function(){
+  var KEY = 'cyberpunk_app_theme_v1';
+  var btn = document.getElementById('hubThemeToggleBtn');
+  function apply(theme){
+    var t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'light' ? '☾ Dark' : '☀ Light';
+    try { localStorage.setItem(KEY, t); } catch(e){}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+  apply(saved);
+  if (btn) btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    apply(cur === 'light' ? 'dark' : 'light');
+  });
+})();
+</script>
+<!-- RPG_HUB_LIGHTMODE_END -->
 </body>
 </html>

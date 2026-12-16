@@ -43,7 +43,7 @@ A lightweight, **offline-first**, **zero-tracking** web portal for launching and
   - **Hide Bar (`▲`)** mode for distraction-free fullscreen play (with a floating corner button to restore)
   - **Open in New Tab (`↗`)** to launch the app's raw standalone HTML directly
 - **Consistent Startup Welcome Popups** — Every Character Manager and NPC Studio opens with a themed welcome overview modal summarizing its key features and version.
-- **Custom Visual Branding & Themes** — Includes a custom obsidian-and-gold atmospheric background (`assets/hub-bg.jpg`), gilded d20 crest emblem (`assets/hub-icon.png`), and multi-size browser favicon (`favicon.ico`), paired with Light & Dark theme modes saved locally in `localStorage`.
+- **Custom Visual Branding, Backgrounds & Themes** — Includes a custom obsidian-and-gold Hub background (`assets/hub-bg.jpg`), gilded d20 crest icon (`assets/hub-icon.png` + `favicon.ico`), custom atmospheric backgrounds and self-contained SVG favicons for **all 14 individual apps**, and full **Light & Dark Mode toggles** across the Hub and every app (keeping vivid backgrounds visible in both themes, saved locally in `localStorage`).
 - **Shareable Deep Links** — URL hash routing (e.g. `#app=cyberpunk-red`, `#app=dragonbane-npc`, `#app=dnd5e-npc`, `#app=pathfinder-2e`, `#app=rmu-npc`) supports bookmarking, page reloads, and browser Back/Forward navigation.
 - **Zero Dependencies & Offline-Ready** — Pure HTML, CSS, and vanilla JavaScript. No external fonts, no CDNs, no frameworks, and no backend server required.
 
@@ -126,7 +126,7 @@ Because each app is isolated, adding a new tool takes two steps:
 
 Individual app folders often contain development artifacts (`node_modules/`, build sources, PDFs, or `.apk` packages) that should not be published to a public website.
 
-Use the included zero-dependency export script to assemble a clean, lightweight static site (~8.36 MB total across all 14 apps and Hub assets):
+Use the included zero-dependency export script to assemble a clean, lightweight static site (~10.17 MB total across all 14 apps, backgrounds, icons, and Hub assets):
 
 ```bash
 python build_site.py

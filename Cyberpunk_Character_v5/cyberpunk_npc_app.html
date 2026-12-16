@@ -226,6 +226,30 @@ button, input, select, textarea { font-family: inherit; }
   .panel-title, .stat-name, .sp-val, .derived-pill strong { color: #b91c1c !important; }
 }
 </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2214%22%20fill%3D%22%23090b12%22%20stroke%3D%22%23ff2a6d%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2236%2C11%2018%2C35%2031%2C35%2027%2C53%2046%2C29%2033%2C29%22%20fill%3D%22%23ff2a6d%22%20stroke%3D%22%2305d9e8%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22%23fcee09%22%20stroke%3D%22%23090b12%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%2252%22%20y%3D%2215.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%229%22%20font-weight%3D%22900%22%20fill%3D%22%23090b12%22%3EG%3C%2Ftext%3E%3C%2Fsvg%3E">
+
+<!-- RPG_HUB_BG_START -->
+<style>
+html {
+  min-height: 100% !important;
+  height: auto !important;
+  background-image: linear-gradient(180deg, rgba(8, 10, 16, 0.14) 0%, rgba(8, 10, 16, 0.28) 55%, rgba(8, 10, 16, 0.44) 100%), url("bg_cyberpunk.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}
+body {
+  min-height: 100vh !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+.panel, .vital-box, .dice-bar { background: rgba(14, 18, 28, 0.70) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); } .sheet-banner { background: linear-gradient(135deg, rgba(27, 16, 32, 0.74), rgba(16, 22, 36, 0.70)) !important; backdrop-filter: blur(6px); }
+@media print {
+  html, body { background-image: none !important; background: #ffffff !important; }
+}
+</style>
+<!-- RPG_HUB_BG_END -->
 </head>
 <body>
   <header class="app-header">
@@ -1097,5 +1121,153 @@ button, input, select, textarea { font-family: inherit; }
 })();
 </script>
 <!-- RPG_HUB_WELCOME_END -->
+
+<!-- RPG_HUB_LIGHTMODE_START -->
+<style>
+html[data-theme="light"] {
+  min-height: 100% !important;
+  color-scheme: light;
+}
+html[data-theme="light"] body {
+  color: #1c1f26 !important;
+}
+
+html[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-panel: rgba(255, 253, 248, 0.86);
+  --bg-card: rgba(255, 255, 255, 0.90);
+  --bg-input: #f7f4ee;
+  --border: #d5ccbc;
+  --border-strong: #b8ac98;
+  --text: #1c1f26;
+  --text-muted: #525968;
+  --text-dim: #737b8c;
+  --gold: #a16207;
+  --gold-soft: rgba(161, 98, 7, 0.12);
+  --cyan: #0e7490;
+  --cyan-soft: rgba(14, 116, 144, 0.12);
+  --yellow: #a16207;
+}
+html[data-theme="light"] .app-header {
+  background: rgba(255, 253, 248, 0.92) !important;
+  border-bottom-color: #d5ccbc !important;
+  color: #1c1f26 !important;
+}
+html[data-theme="light"] .panel,
+html[data-theme="light"] .vital-box,
+html[data-theme="light"] .dice-bar {
+  background: rgba(255, 253, 248, 0.86) !important;
+  border-color: #d5ccbc !important;
+  color: #1c1f26 !important;
+}
+html[data-theme="light"] .sheet-banner {
+  background: linear-gradient(135deg, rgba(255, 252, 245, 0.92), rgba(246, 241, 230, 0.88)) !important;
+  border-color: #c7bba6 !important;
+  color: #1c1f26 !important;
+}
+html[data-theme="light"] .derived-pill,
+html[data-theme="light"] .save-card,
+html[data-theme="light"] .sp-card,
+html[data-theme="light"] .rr-card,
+html[data-theme="light"] .status-mini,
+html[data-theme="light"] .slot-pill {
+  background: rgba(244, 239, 229, 0.92) !important;
+  border-color: #d5ccbc !important;
+  color: #1c1f26 !important;
+}
+html[data-theme="light"] .attr-card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .skill-row,
+html[data-theme="light"] .ability-card,
+html[data-theme="light"] .roster-item,
+html[data-theme="light"] .preset-btn,
+html[data-theme="light"] .chrome-chip {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: #d8d0c1 !important;
+  color: #1c1f26 !important;
+}
+html[data-theme="light"] .btn {
+  background: #f5f1e8;
+  border-color: #cbbda6;
+  color: #1c1f26;
+}
+html[data-theme="light"] .btn:hover { background: #eae3d5; }
+html[data-theme="light"] .btn-primary { color: #ffffff !important; }
+html[data-theme="light"] .btn-gold { background: rgba(161, 98, 7, 0.14); color: #854d0e; border-color: rgba(161, 98, 7, 0.4); }
+html[data-theme="light"] .btn-danger { background: rgba(220, 38, 38, 0.12); color: #b91c1c; border-color: rgba(220, 38, 38, 0.35); }
+html[data-theme="light"] .btn-cyan,
+html[data-theme="light"] .btn-spice { background: rgba(14, 116, 144, 0.12); color: #0e7490; border-color: rgba(14, 116, 144, 0.35); }
+html[data-theme="light"] .input,
+html[data-theme="light"] .select,
+html[data-theme="light"] .textarea {
+  background: #ffffff !important;
+  color: #1c1f26 !important;
+  border-color: #ccc2b0 !important;
+}
+html[data-theme="light"] .cond-chip {
+  background: #f3efe6;
+  color: #4b5563;
+  border-color: #d5ccbc;
+}
+html[data-theme="light"] .cond-chip.active {
+  background: rgba(220, 38, 38, 0.15);
+  color: #991b1b;
+  border-color: #dc2626;
+}
+html[data-theme="light"] .data-table td { border-bottom-color: #e4ddd0; }
+
+#hubThemeToggleBtn {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 9990;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #ff2a6d;
+  background: rgba(15, 18, 26, 0.90);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+#hubThemeToggleBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+html[data-theme="light"] #hubThemeToggleBtn {
+  background: rgba(255, 253, 248, 0.94);
+  color: #1c1f26;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+@media print {
+  #hubThemeToggleBtn { display: none !important; }
+}
+</style>
+<button id="hubThemeToggleBtn" type="button" title="Toggle Light / Dark Mode">☀ Light</button>
+<script>
+(function(){
+  var KEY = 'cyberpunk_npc_theme_v1';
+  var btn = document.getElementById('hubThemeToggleBtn');
+  function apply(theme){
+    var t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'light' ? '☾ Dark' : '☀ Light';
+    try { localStorage.setItem(KEY, t); } catch(e){}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+  apply(saved);
+  if (btn) btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    apply(cur === 'light' ? 'dark' : 'light');
+  });
+})();
+</script>
+<!-- RPG_HUB_LIGHTMODE_END -->
 </body>
 </html>

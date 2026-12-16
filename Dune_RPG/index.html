@@ -4072,5 +4072,314 @@ function importJSON(event) {
 })();
 </script>
 <!-- RPG_HUB_WELCOME_END -->
+
+<!-- RPG_HUB_DUNE_THEME_START -->
+<style>
+html[data-theme="dark"] {
+  --sand-bg: #120e0a;
+  --sand-surface: #1b150f;
+  --card-bg: rgba(24, 19, 14, 0.86);
+  --border-color: #3f3121;
+  --border-gold: #d97706;
+  --spice-gold: #f59e0b;
+  --spice-ember: #fb923c;
+  --spice-dark: #f5b942;
+  --imperial-dark: #f7efe2;
+  --imperial-surface: #1d1710;
+  --text-main: #f4ece0;
+  --text-muted: #c8b6a0;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  min-height: 100%;
+  background: transparent !important;
+}
+html[data-theme="light"] body {
+  min-height: 100vh;
+  background-image: linear-gradient(180deg, rgba(14, 10, 7, 0.24) 0%, rgba(14, 10, 7, 0.42) 60%, rgba(14, 10, 7, 0.58) 100%), url("assets/background.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+}
+html[data-theme="dark"] body {
+  min-height: 100vh;
+  background-color: #120e0a !important;
+  background-image: linear-gradient(180deg, rgba(14, 10, 7, 0.34) 0%, rgba(14, 10, 7, 0.54) 60%, rgba(14, 10, 7, 0.70) 100%), url("assets/background.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  color: var(--text-main) !important;
+}
+
+/* Main cards, audit sidebar, live bar, and Printable Preview Sheet */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .audit-card,
+html[data-theme="dark"] .sheet-view,
+html[data-theme="dark"] .modal-content {
+  background: rgba(23, 18, 13, 0.88) !important;
+  color: #f4ece0 !important;
+  border-color: #4a3925 !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .audit-title {
+  color: #f5b942 !important;
+  border-bottom-color: #3f3121 !important;
+}
+html[data-theme="dark"] .live-audit-bar {
+  background: rgba(28, 22, 16, 0.88) !important;
+  border-color: #4a3925 !important;
+  border-left-color: #f59e0b !important;
+  color: #f4ece0 !important;
+}
+html[data-theme="dark"] .live-audit-metric {
+  color: #f5b942 !important;
+}
+html[data-theme="dark"] .audit-item {
+  border-bottom-color: #2f2418 !important;
+  color: #e8dccb !important;
+}
+html[data-theme="dark"] .status-pass {
+  background: rgba(34, 197, 94, 0.2) !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .status-fail {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fca5a5 !important;
+}
+
+/* Navigation Tabs & Wizard Step Bar */
+html[data-theme="dark"] .nav-tabs {
+  background: rgba(20, 15, 11, 0.88) !important;
+  border-color: #3f3121 !important;
+}
+html[data-theme="dark"] .nav-tab {
+  color: #cbb9a3 !important;
+}
+html[data-theme="dark"] .nav-tab:hover {
+  color: #ffffff !important;
+  background: rgba(245, 158, 11, 0.14) !important;
+}
+html[data-theme="dark"] .nav-tab.active {
+  background: rgba(217, 119, 6, 0.24) !important;
+  color: #fde68a !important;
+  border-color: #f59e0b !important;
+}
+html[data-theme="dark"] .wizard-step-btn {
+  background: rgba(26, 20, 14, 0.88) !important;
+  color: #cbb9a3 !important;
+  border-color: #3f3121 !important;
+}
+html[data-theme="dark"] .wizard-step-btn:hover {
+  border-color: #d97706 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .wizard-step-btn.completed {
+  background: rgba(45, 35, 24, 0.92) !important;
+  color: #f4ece0 !important;
+  border-color: #7c5c36 !important;
+}
+html[data-theme="dark"] .wizard-step-btn.active {
+  background: #d97706 !important;
+  color: #160e04 !important;
+  border-color: #f59e0b !important;
+  font-weight: 700;
+}
+
+/* Skill rows, counters, buttons, and inline callout boxes */
+html[data-theme="dark"] .skill-row,
+html[data-theme="dark"] .sheet-meta-grid,
+html[data-theme="dark"] #w-faction-info,
+html[data-theme="dark"] #w-arch-details,
+html[data-theme="dark"] #talent-faction-note,
+html[data-theme="dark"] #highest-drive-hint,
+html[data-theme="dark"] [style*="background: #faf"],
+html[data-theme="dark"] [style*="background:#faf"],
+html[data-theme="dark"] [style*="background: #fdf"],
+html[data-theme="dark"] [style*="background:#fdf"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: #f9"],
+html[data-theme="dark"] [style*="background: #f5"],
+html[data-theme="dark"] [style*="background: #f3"],
+html[data-theme="dark"] [style*="background: #eee"] {
+  background: rgba(32, 25, 18, 0.90) !important;
+  color: #f4ece0 !important;
+  border-color: #4a3925 !important;
+}
+
+/* Fix hardcoded dark inline text colors in Wizard, Talents, Assets, Preview */
+html[data-theme="dark"] [style*="color: #333"],
+html[data-theme="dark"] [style*="color:#333"],
+html[data-theme="dark"] [style*="color: #444"],
+html[data-theme="dark"] [style*="color:#444"],
+html[data-theme="dark"] [style*="color: #555"],
+html[data-theme="dark"] [style*="color:#555"],
+html[data-theme="dark"] [style*="color: #222"],
+html[data-theme="dark"] [style*="color:#222"],
+html[data-theme="dark"] [style*="color: #111"],
+html[data-theme="dark"] [style*="color:#111"],
+html[data-theme="dark"] [style*="color: #2b2825"],
+html[data-theme="dark"] [style*="color: #4a3f33"],
+html[data-theme="dark"] [style*="color: #666"] {
+  color: #e6dac8 !important;
+}
+
+html[data-theme="dark"] .counter-btn,
+html[data-theme="dark"] .btn-secondary {
+  background: #2b2117 !important;
+  color: #f4ece0 !important;
+  border-color: #57432c !important;
+}
+html[data-theme="dark"] .counter-btn:hover,
+html[data-theme="dark"] .btn-secondary:hover {
+  background: #3a2c1e !important;
+  border-color: #d97706 !important;
+}
+html[data-theme="dark"] .budget-bar {
+  background: #2b2117 !important;
+}
+
+/* Badges & Skill Tags */
+html[data-theme="dark"] .badge {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fde68a !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+html[data-theme="dark"] .skill-tag-primary,
+html[data-theme="dark"] [style*="background:#ffd8a8"],
+html[data-theme="dark"] [style*="background: #ffd8a8"] {
+  background: rgba(217, 119, 6, 0.30) !important;
+  color: #fde68a !important;
+}
+html[data-theme="dark"] .skill-tag-secondary,
+html[data-theme="dark"] .badge-intangible,
+html[data-theme="dark"] [style*="background:#d0ebff"],
+html[data-theme="dark"] [style*="background: #d0ebff"] {
+  background: rgba(56, 189, 248, 0.22) !important;
+  color: #bae6fd !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+html[data-theme="dark"] .badge-tangible {
+  background: rgba(34, 197, 94, 0.22) !important;
+  color: #bbf7d0 !important;
+  border-color: rgba(34, 197, 94, 0.4) !important;
+}
+html[data-theme="dark"] .badge-quality {
+  background: rgba(234, 179, 8, 0.24) !important;
+  color: #fef08a !important;
+  border-color: rgba(234, 179, 8, 0.5) !important;
+}
+
+/* Preview Sheet Typography & Tables */
+html[data-theme="dark"] .sheet-name {
+  color: #f8d482 !important;
+}
+html[data-theme="dark"] .sheet-concept {
+  color: #e5b95c !important;
+}
+html[data-theme="dark"] .sheet-view h2,
+html[data-theme="dark"] .sheet-view h3,
+html[data-theme="dark"] .sheet-view h4 {
+  color: #f5b942 !important;
+}
+html[data-theme="dark"] .sheet-view p,
+html[data-theme="dark"] .sheet-view li,
+html[data-theme="dark"] .sheet-view div,
+html[data-theme="dark"] .sheet-view span {
+  color: inherit;
+}
+html[data-theme="dark"] .table-dune th {
+  background: rgba(217, 119, 6, 0.20) !important;
+  color: #fde68a !important;
+  border-bottom-color: #57432c !important;
+}
+html[data-theme="dark"] .table-dune td {
+  color: #f4ece0 !important;
+  border-bottom-color: #33271a !important;
+}
+
+/* Form Controls */
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #14100b !important;
+  color: #f4ece0 !important;
+  border-color: #4f3d28 !important;
+}
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  background: #1b150e !important;
+  border-color: #f59e0b !important;
+}
+html[data-theme="dark"] .form-label {
+  color: #f4ece0 !important;
+}
+html[data-theme="dark"] .form-help {
+  color: #c8b6a0 !important;
+}
+
+#duneThemeToggleBtn {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 9990;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #d97706;
+  background: rgba(20, 15, 10, 0.92);
+  color: #f59e0b;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+#duneThemeToggleBtn:hover {
+  filter: brightness(1.12);
+}
+@media print {
+  #duneThemeToggleBtn { display: none !important; }
+  html[data-theme="dark"] body,
+  html[data-theme="dark"] .sheet-view {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111111 !important;
+  }
+  html[data-theme="dark"] .sheet-name,
+  html[data-theme="dark"] .sheet-view h2,
+  html[data-theme="dark"] .sheet-view h3,
+  html[data-theme="dark"] .table-dune th,
+  html[data-theme="dark"] .table-dune td {
+    color: #111111 !important;
+    background: transparent !important;
+  }
+}
+</style>
+<button id="duneThemeToggleBtn" type="button" title="Toggle Dark / Light Theme">☀ Light Theme</button>
+<script>
+(function(){
+  var KEY = 'dune_rpg_theme_v1';
+  var btn = document.getElementById('duneThemeToggleBtn');
+  function apply(theme){
+    var t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'dark' ? '☀ Light Theme' : '☾ Dark Theme';
+    try { localStorage.setItem(KEY, t); } catch(e){}
+  }
+  var saved = 'dark';
+  try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+  apply(saved);
+  if (btn) btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    apply(cur === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+<!-- RPG_HUB_DUNE_THEME_END -->
 </body>
 </html>
